@@ -44,6 +44,8 @@ index.html              툴 목록 페이지 (각 툴 링크)
 README.md               소개, 여는 법, 툴 추가 규칙
 PRD.md                  공통 원칙과 툴별 요구사항
 CLAUDE.md               작업 규칙
+todo.md                 다음에 만들 툴 후보
 .gitignore              비밀값과 OS 파일 제외
 audio-player/index.html 초경량 녹음 플레이어 (m4a 재생, 단축키, 배속)
+png-compressor/index.html PNG 용량 줄이기 (256색 정리, 여러 장 처리)
 ```
