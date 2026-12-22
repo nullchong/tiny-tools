@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>m4a player</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+  #drop { border: 2px dashed #aaa; border-radius: 8px; padding: 24px; text-align: center; }
+  #drop.over { border-color: #36f; background: #eef2ff; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  #seek { flex: 1; }
+  #play { width: 2.5em; height: 2em; } /* ▶와 ⏸ 글자 폭이 달라 고정 */
+  #step { width: 4em; }
+  #name { margin-top: 12px; color: #555; word-break: break-all; }
+  small { color: #888; }
+</style>
+</head>
+<body>
+<h1>초경량 녹음 플레이어</h1>
+<details style="margin-bottom: 16px">
+  <summary>도움말</summary>
+  <small>
+    Ctrl+O: 파일 열기<br>
+    Space: 재생/정지<br>
+    ←/→: 이동<br>
+    ↑/↓: 음량<br>
+    Shift+&lt;/&gt;: 배속
+  </small>
+</details>
+<div id="drop">
+  파일을 여기로 끌어다 놓거나 <label><button type="button" onclick="this.nextElementSibling.click()">파일 선택</button><input type="file" id="file" accept=".m4a,audio/*" hidden></label>
+</div>
+<div id="name"></div>
+
+<div class="row">
+  <button id="play">▶</button>
+  <input type="range" id="seek" min="0" max="0" step="0.1" value="0">
+  <span id="time">0:00 / 0:00</span>
+</div>
+
+<div class="row">
+  <label>음량 <input type="range" id="vol" min="0" max="1" step="0.05" value="1"></label>
+  <label>이동 <input type="number" id="step" min="1" value="5">초</label>
+  <label>배속 <select id="rate">
+    <option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option>
+    <option>1.75</option><option>2</option><option>4</option>
+  </select></label>
+</div>
+
+<audio id="a"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const a = $('a'), seek = $('seek'), vol = $('vol'), step = $('step'), play = $('play');
+const fmt = t => isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00';
+
+function load(f) {
+  if (!f) return;
+  URL.revokeObjectURL(a.src);
+  a.src = URL.createObjectURL(f);
+  $('name').textContent = f.name;
+  a.play();
+}
+const toggle = () => a.src && (a.paused ? a.play() : a.pause());
+const seekBy = s => a.currentTime = Math.min(Math.max(a.currentTime + s, 0), a.duration || 0);
+const setVol = v => { a.volume = vol.value = Math.min(Math.max(v, 0), 1); };
+
+$('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; }; // 같은 파일 다시 열기 허용
+const drop = $('drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); load(e.dataTransfer.files[0]); };
+
+play.onclick = toggle;
+a.onplay = () => play.textContent = '⏸';
+a.onpause = () => play.textContent = '▶';
+a.onloadedmetadata = () => seek.max = a.duration;
+a.ontimeupdate = () => {
+  seek.value = a.currentTime;
+  $('time').textContent = `${fmt(a.currentTime)} / ${fmt(a.duration)}`;
+};
+seek.oninput = () => a.currentTime = seek.value;
+vol.oninput = () => a.volume = vol.value;
+// defaultPlaybackRate도 설정해야 새 파일을 열어도 배속 유지됨
+const rate = $('rate');
+rate.onchange = () => a.playbackRate = a.defaultPlaybackRate = Number(rate.value);
+const rateBy = d => {
+  rate.selectedIndex = Math.min(Math.max(rate.selectedIndex + d, 0), rate.options.length - 1);
+  rate.onchange();
+};
+
+document.addEventListener('keydown', e => {
+  // e.code 사용: 한글 입력 상태에서도 e.key가 'ㅐ'가 아닌 O키로 잡힘
+  if (e.ctrlKey && e.code === 'KeyO') { e.preventDefault(); $('file').click(); return; }
+  if (e.target === step) return; // 이동 초 입력 중엔 키 가로채지 않음
+  const s = Number(step.value) || 5;
+  const act = {
+    ' ': toggle,
+    ArrowLeft: () => seekBy(-s),
+    ArrowRight: () => seekBy(s),
+    ArrowUp: () => setVol(a.volume + 0.05),
+    ArrowDown: () => setVol(a.volume - 0.05),
+    '<': () => rateBy(-1),
+    '>': () => rateBy(1),
+  }[e.key];
+  if (act) { e.preventDefault(); act(); }
+});
+</script>
+</body>
+</html>
