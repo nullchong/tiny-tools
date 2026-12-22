@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>m4a player</title>
+<title>오디오 재생기</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
   #drop { border: 2px dashed #aaa; border-radius: 8px; padding: 24px; text-align: center; }
@@ -16,7 +16,7 @@
 </style>
 </head>
 <body>
-<h1>초경량 녹음 플레이어</h1>
+<h1>오디오 재생기</h1>
 <details style="margin-bottom: 16px">
   <summary>도움말</summary>
   <small>
@@ -30,7 +30,7 @@
 <div id="drop">
   파일을 여기로 끌어다 놓거나 <label><button type="button" onclick="this.nextElementSibling.click()">파일 선택</button><input type="file" id="file" accept=".m4a,audio/*" hidden></label>
 </div>
-<div id="name"></div>
+<div id="name" aria-live="polite"></div>
 
 <div class="row">
   <button id="play">▶</button>
@@ -59,8 +59,21 @@ function load(f) {
   URL.revokeObjectURL(a.src);
   a.src = URL.createObjectURL(f);
   $('name').textContent = f.name;
-  a.play();
+  a.play().catch(() => {}); // 재생 불가 안내는 a.onerror에서 처리
 }
+// 재생 가능한 형식은 브라우저마다 달라 직접 물어봄
+const formats = Object.entries({
+  m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac',
+  flac: 'audio/flac', ogg: 'audio/ogg', webm: 'audio/webm',
+}).filter(([, type]) => a.canPlayType(type)).map(([ext]) => ext).join(', ');
+a.onerror = () => {
+  $('name').textContent = `재생할 수 없는 파일: ${$('name').textContent} (지원하지 않는 형식이거나 손상됨). 재생 가능한 형식: ${formats}`;
+  a.pause();
+  URL.revokeObjectURL(a.src);
+  a.removeAttribute('src');
+  seek.max = seek.value = 0;
+  $('time').textContent = '0:00 / 0:00';
+};
 const toggle = () => a.src && (a.paused ? a.play() : a.pause());
 const seekBy = s => a.currentTime = Math.min(Math.max(a.currentTime + s, 0), a.duration || 0);
 const setVol = v => { a.volume = vol.value = Math.min(Math.max(v, 0), 1); };
