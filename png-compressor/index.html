@@ -5,33 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PNG 용량 줄이기</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
-  #drop { border: 2px dashed #aaa; border-radius: 8px; padding: 24px; text-align: center; }
-  #drop.over { border-color: #36f; background: #eef2ff; }
-  #list { list-style: none; padding: 0; }
-  #list li { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #f6f6f6; color: #222; }
+  button { border: 1px solid #ddd; border-radius: 8px; background: #fff; color: inherit; padding: 8px; }
+  button { font: inherit; font-size: 14px; padding: 8px 12px; cursor: pointer; }
+  button:hover { background: #eee; }
+  .primary { background: #222; border-color: #222; color: #fff; }
+  .primary:hover { background: #444; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  h1 { flex: 1 0 auto; margin: 0; }
+  #help { border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; }
+  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: #666; word-break: keep-all; overflow-wrap: anywhere; }
+  #help::backdrop { background: rgb(0 0 0 / .1); }
+  #drop { border: 2px dashed #ccc; border-radius: 8px; background: #fff; padding: 24px; text-align: center; }
+  #drop.over { border-color: #222; background: #eee; }
+  #list { list-style: none; padding: 0; margin: 16px 0; }
+  #list li { display: flex; align-items: center; gap: 8px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; padding: 8px 16px; min-height: 38px; margin-top: 8px; }
   .name { flex: 1; word-break: break-all; }
   small { color: #666; }
 </style>
 </head>
 <body>
-<h1>PNG 용량 줄이기</h1>
-<details style="margin-bottom: 16px">
-  <summary>도움말</summary>
-  <small>
-    Ctrl+O: 파일 열기<br>
-    PNG를 열면 바로 줄이고, 저장을 누르면 '이름-min.png'로 받음. 원본은 그대로 남음<br>
-    색을 256개 이하로 정리하는 방식. 원래 256색 이하면 화질 변화 없음<br>
-    사진이나 그라데이션은 화질이 조금 달라질 수 있음<br>
-    촬영 정보 같은 부가 정보는 제거됨<br>
-    이미지는 이 브라우저 안에서만 처리됨
-  </small>
-</details>
+<header>
+  <h1>PNG 용량 줄이기</h1>
+  <button type="button" popovertarget="help">도움말</button>
+</header>
 <div id="drop">
-  PNG를 여기로 끌어다 놓거나 <button type="button" id="pick">파일 선택</button>
+  PNG를 여기로 끌어다 놓거나 <button type="button" id="pick" class="primary">파일 선택</button>
   <input type="file" id="file" accept=".png,image/png" multiple hidden>
 </div>
 <ul id="list" aria-live="polite"></ul>
+
+<div id="help" popover>
+  <b>사용법</b>
+  <ul>
+    <li>Ctrl+O: 파일 열기</li>
+    <li>PNG를 열면 바로 줄이고, 저장을 누르면 '이름-min.png'로 받음. 원본은 그대로 남음</li>
+    <li>색을 256개 이하로 정리하는 방식. 원래 256색 이하면 화질 변화 없음</li>
+    <li>사진이나 그라데이션은 화질이 조금 달라질 수 있음</li>
+    <li>촬영 정보 같은 부가 정보는 제거됨</li>
+    <li>이미지는 이 브라우저 안에서만 처리됨</li>
+  </ul>
+</div>
 
 <script>
 const MAX_COLORS = 256; // 팔레트 PNG 규격 상한

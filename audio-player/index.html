@@ -2,36 +2,46 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오디오 재생기</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
-  #drop { border: 2px dashed #aaa; border-radius: 8px; padding: 24px; text-align: center; }
-  #drop.over { border-color: #36f; background: #eef2ff; }
-  .row { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-  #seek { flex: 1; }
-  #play { width: 2.5em; height: 2em; } /* ▶와 ⏸ 글자 폭이 달라 고정 */
-  #step { width: 4em; }
-  #name { margin-top: 12px; color: #555; word-break: break-all; }
-  small { color: #888; }
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #f6f6f6; color: #222; }
+  input, select { font: inherit; }
+  input[type=number], select, button { border: 1px solid #ddd; border-radius: 8px; background: #fff; color: inherit; padding: 8px; }
+  button { font: inherit; font-size: 14px; padding: 8px 12px; cursor: pointer; }
+  button:hover { background: #eee; }
+  .primary { background: #222; border-color: #222; color: #fff; }
+  .primary:hover { background: #444; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  h1 { flex: 1 0 auto; margin: 0; }
+  #help { border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; }
+  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: #666; word-break: keep-all; overflow-wrap: anywhere; }
+  #help::backdrop { background: rgb(0 0 0 / .1); }
+  input[type=range] { accent-color: #222; }
+  #drop { border: 2px dashed #ccc; border-radius: 8px; background: #fff; padding: 24px; text-align: center; }
+  #drop.over { border-color: #222; background: #eee; }
+  .card { border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; padding: 16px; margin-top: 16px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .row + .row { margin-top: 16px; }
+  .row label { display: flex; align-items: center; gap: 8px; }
+  #seek { flex: 1; min-width: 0; }
+  #vol { width: 100px; }
+  #play { width: 44px; height: 36px; padding: 0; } /* ▶와 ⏸ 글자 폭이 달라 고정 */
+  #step { width: 4em; box-sizing: border-box; }
+  #name { margin-top: 8px; color: #555; word-break: break-all; }
 </style>
 </head>
 <body>
-<h1>오디오 재생기</h1>
-<details style="margin-bottom: 16px">
-  <summary>도움말</summary>
-  <small>
-    Ctrl+O: 파일 열기<br>
-    Space: 재생/정지<br>
-    ←/→: 이동<br>
-    ↑/↓: 음량<br>
-    Shift+&lt;/&gt;: 배속
-  </small>
-</details>
+<header>
+  <h1>오디오 재생기</h1>
+  <button type="button" popovertarget="help">도움말</button>
+</header>
 <div id="drop">
-  파일을 여기로 끌어다 놓거나 <label><button type="button" onclick="this.nextElementSibling.click()">파일 선택</button><input type="file" id="file" accept=".m4a,audio/*" hidden></label>
+  파일을 여기로 끌어다 놓거나 <label><button type="button" class="primary" onclick="this.nextElementSibling.click()">파일 선택</button><input type="file" id="file" accept=".m4a,audio/*" hidden></label>
 </div>
 <div id="name" aria-live="polite"></div>
 
+<div class="card">
 <div class="row">
   <button id="play">▶</button>
   <input type="range" id="seek" min="0" max="0" step="0.1" value="0">
@@ -46,8 +56,20 @@
     <option>1.75</option><option>2</option><option>4</option>
   </select></label>
 </div>
+</div>
 
 <audio id="a"></audio>
+
+<div id="help" popover>
+  <b>단축키</b>
+  <ul>
+    <li>Ctrl+O: 파일 열기</li>
+    <li>Space: 재생/정지</li>
+    <li>←/→: 이동</li>
+    <li>↑/↓: 음량</li>
+    <li>Shift+&lt;/&gt;: 배속</li>
+  </ul>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
