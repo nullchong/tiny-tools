@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>링크 아카이브</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+  textarea, input, select { font: inherit; box-sizing: border-box; width: 100%; }
+  label { display: block; margin-bottom: 8px; }
+  #msg { min-height: 1.5em; white-space: pre-line; }
+  .cat { border: 1px solid #ccc; border-radius: 8px; padding: 8px 12px; margin-top: 12px; }
+  summary { cursor: pointer; overflow-wrap: anywhere; }
+  .cat summary button { margin-left: 4px; }
+  .cat ul { list-style: none; padding: 0; margin: 8px 0 0; }
+  .cat li { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .cat a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .cat button { flex: none; }
+  dialog { width: min(420px, 90vw); box-sizing: border-box; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>링크 아카이브</h1>
+<button type="button" id="export">내보내기</button>
+<button type="button" id="import">가져오기</button>
+<details style="margin-bottom: 16px">
+  <summary>도움말</summary>
+  <small>
+    Ctrl+S: 내보내기<br>
+    Ctrl+O: 가져오기<br>
+    Alt+Enter: 추가<br>
+    없는 카테고리 이름을 적으면 새로 만듦. URL 없이 이름만 적으면 빈 카테고리 추가<br>
+    file:// 주소도 추가 가능. 파일이 아니라 경로만 저장되므로 파일을 옮기거나 지우면 열리지 않음<br>
+    file:// 링크는 이 페이지를 로컬 파일로 열었을 때만 열림. 웹 페이지에서는 브라우저가 차단<br>
+    이 브라우저에만 저장됨. 브라우저 데이터를 지우면 함께 사라지므로 가끔 내보내기로 백업<br>
+    로컬 파일과 웹 페이지는 저장 공간이 다름. 옮길 때는 내보내기와 가져오기 사용<br>
+    가져오기는 기존 링크를 지우지 않고 합침
+  </small>
+</details>
+
+<form id="add">
+  <label>링크
+    <details style="margin-bottom: 16px">
+      <summary>입출력 예시</summary>
+      <small>
+        (입력)<br>
+        링크1 제목1<br>
+        링크2<br>
+        (출력)<br>
+        제목1<br>
+        링크2<br>
+        <br>
+        (입력)<br>
+        https://nullchong.github.io/<br>
+        https://www.youtube.com/@nullchong 늘춍 유튜브<br>
+        (출력)<br>
+        nullchong.github.io<br>
+        늘춍 유튜브<br>
+      </small>
+    </details>
+    <textarea id="urls" rows="4" placeholder="https://example.com 이름(선택)"></textarea>
+  </label>
+  
+  <label>카테고리
+    <input id="cat" list="cats" placeholder="미분류" autocomplete="off">
+    <datalist id="cats"></datalist>
+  </label>
+  <button>추가</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</form>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+
+<dialog id="dlg">
+  <form id="edit">
+    <label>이름 <input id="eName"></label>
+    <div id="linkOnly">
+      <label>URL <input id="eUrl"></label>
+      <label>카테고리 <select id="eCat"></select></label>
+    </div>
+    <p id="eMsg" role="alert"></p>
+    <button>저장</button>
+    <button type="button" id="cancel">취소</button>
+  </form>
+</dialog>
+
+<script>
+const KEY = 'link-archive', DEFAULT_CAT = '미분류';
+const $ = id => document.getElementById(id);
+let cats = []; // [{ name, open, links: [{ url, name }] }]
+let onEdit = null;
+
+// http, https, file만 허용. 스킴이 없으면 https를 붙임. 잘못된 값은 null
+function cleanUrl(s) {
+  s = String(s).trim();
+  if (!/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s)) {
+    if (!/^(localhost|[^\s/]+\.[^\s/]+)/i.test(s)) return null;
+    s = 'https://' + s;
+  }
+  try {
+    const u = new URL(s);
+    return /^(https?|file):$/.test(u.protocol) ? u.href : null;
+  } catch { return null; }
+}
+
+function parseLine(line) {
+  const [, raw, name] = line.trim().match(/^(\S+)\s*(.*)$/);
+  const url = cleanUrl(raw);
+  return url && { url, name };
+}
+
+// 저장값과 가져온 파일 공용 검증. 형식이 다르면 예외, 잘못된 링크는 제외
+function normalize(data) {
+  if (!Array.isArray(data)) throw new Error('형식 오류');
+  let skipped = 0;
+  const result = data.map(c => {
+    if (!c || typeof c.name !== 'string' || !Array.isArray(c.links)) throw new Error('형식 오류');
+    const links = [];
+    for (const l of c.links) {
+      const url = l && typeof l.url === 'string' && cleanUrl(l.url);
+      if (url) links.push({ url, name: typeof l.name === 'string' ? l.name : '' });
+      else skipped++;
+    }
+    return { name: c.name.trim() || DEFAULT_CAT, open: c.open !== false, links };
+  });
+  return { cats: result, skipped };
+}
+
+function getCat(name) {
+  let c = cats.find(c => c.name === name);
+  if (!c) cats.push(c = { name, open: true, links: [] });
+  return c;
+}
+
+// 같은 카테고리에 같은 URL이 있으면 추가하지 않음
+function addLink(cat, link) {
+  if (cat.links.some(l => l.url === link.url)) return false;
+  cat.links.push(link);
+  return true;
+}
+
+function load() {
+  const raw = localStorage.getItem(KEY);
+  if (!raw) { cats = []; return; }
+  try { cats = normalize(JSON.parse(raw)).cats; }
+  catch {
+    localStorage.setItem(KEY + '-broken', raw); // 다음 저장에 덮이지 않도록 보관
+    cats = [];
+    $('msg').textContent = `저장된 데이터를 읽을 수 없음. 원본은 localStorage의 ${KEY}-broken에 보관함`;
+  }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(cats)); return true; }
+  catch {
+    $('msg').textContent = '저장 실패. 새로고침하면 변경이 사라지므로 지금 내보내기로 백업 필요';
+    return false;
+  }
+}
+
+function commit(msg) {
+  render();
+  if (save()) $('msg').textContent = msg;
+}
+
+function button(text, label, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = text;
+  b.setAttribute('aria-label', `${label} ${text}`);
+  b.onclick = e => { e.preventDefault(); fn(); };
+  return b;
+}
+
+// 이름이 없으면 도메인, 로컬 파일은 파일명
+function linkName(l) {
+  if (l.name) return l.name;
+  const u = new URL(l.url);
+  if (u.protocol !== 'file:') return u.host;
+  const file = u.pathname.split('/').filter(Boolean).pop() || l.url;
+  try { return decodeURIComponent(file); } catch { return file; }
+}
+
+function render() {
+  $('cats').replaceChildren(...cats.map(c => new Option(c.name, c.name)));
+  $('list').replaceChildren(...cats.map(c => {
+    const d = document.createElement('details'), s = document.createElement('summary'), ul = document.createElement('ul');
+    d.className = 'cat';
+    d.open = c.open;
+    d.ontoggle = () => { if (c.open !== d.open) { c.open = d.open; save(); } };
+    s.append(`${c.name} (${c.links.length}) `, button('수정', c.name, () => editCat(c)), button('삭제', c.name, () => {
+      if (c.links.length && !confirm(`'${c.name}' 카테고리와 링크 ${c.links.length}개를 삭제할까요?`)) return;
+      cats = cats.filter(x => x !== c);
+      commit(`'${c.name}' 삭제됨`);
+    }));
+    ul.append(...c.links.map(l => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = a.title = l.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = linkName(l);
+      li.append(a, button('수정', linkName(l), () => editLink(c, l)), button('삭제', linkName(l), () => {
+        c.links = c.links.filter(x => x !== l);
+        commit(`'${linkName(l)}' 삭제됨`);
+      }));
+      return li;
+    }));
+    d.append(s, ul);
+    return d;
+  }));
+}
+
+// fn은 오류 문구를 반환하면 창을 유지, 없으면 저장하고 닫음
+function openEdit(name, isLink, fn) {
+  $('eName').value = name;
+  $('linkOnly').hidden = !isLink;
+  $('eMsg').textContent = '';
+  onEdit = fn;
+  $('dlg').showModal();
+}
+
+function editCat(c) {
+  openEdit(c.name, false, () => {
+    const name = $('eName').value.trim();
+    if (!name) return '이름을 입력해야 함';
+    if (cats.some(x => x !== c && x.name === name)) return '같은 이름의 카테고리가 있음';
+    c.name = name;
+  });
+}
+
+function editLink(c, l) {
+  $('eUrl').value = l.url;
+  $('eCat').replaceChildren(...cats.map((x, i) => new Option(x.name, i, false, x === c)));
+  openEdit(l.name, true, () => {
+    const url = cleanUrl($('eUrl').value), to = cats[$('eCat').value];
+    if (!url) return 'http, https, file 주소만 가능';
+    if (to.links.some(x => x !== l && x.url === url)) return '해당 카테고리에 같은 링크가 있음';
+    l.url = url;
+    l.name = $('eName').value.trim();
+    if (to !== c) { c.links = c.links.filter(x => x !== l); to.links.push(l); }
+  });
+}
+
+$('edit').onsubmit = e => {
+  e.preventDefault();
+  const err = onEdit();
+  if (err) { $('eMsg').textContent = err; return; }
+  $('dlg').close();
+  commit('수정됨');
+};
+$('cancel').onclick = () => $('dlg').close();
+
+$('add').onsubmit = e => {
+  e.preventDefault();
+  const lines = $('urls').value.split('\n').filter(l => l.trim()), name = $('cat').value.trim();
+  if (!lines.length && !name) { $('msg').textContent = '링크 또는 카테고리 이름을 입력해야 함'; return; }
+  const bad = [], good = [];
+  for (const line of lines) {
+    const link = parseLine(line);
+    if (link) good.push(link); else bad.push(line);
+  }
+  let added = 0;
+  if (good.length || !lines.length) {
+    const cat = getCat(name || DEFAULT_CAT);
+    cat.open = true;
+    for (const link of good) added += addLink(cat, link);
+  }
+  $('urls').value = bad.join('\n'); // 잘못된 줄은 고칠 수 있게 남김
+  const msg = [lines.length ? `${added}개 추가됨` : `'${name}' 카테고리 준비됨`];
+  if (good.length > added) msg.push(`중복 ${good.length - added}개 제외`);
+  if (bad.length) msg.push(`주소가 아닌 ${bad.length}줄은 입력 칸에 남김`);
+  commit(msg.join(', '));
+};
+
+$('export').onclick = () => {
+  const a = document.createElement('a'), d = new Date();
+  const day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cats, null, 2)], { type: 'application/json' }));
+  a.download = `link-archive-${day}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const { cats: incoming, skipped } = normalize(JSON.parse(await file.text()));
+    let added = 0, total = skipped;
+    for (const c of incoming) {
+      const cat = getCat(c.name);
+      total += c.links.length;
+      for (const l of c.links) added += addLink(cat, l);
+    }
+    commit(`가져오기 ${total}건 / 중복 ${total - skipped - added}건 / ` + (skipped ? `${skipped}건 주소 오류 / ` : '') + `${added}건 추가 완료`);
+  } catch { $('msg').textContent = '가져올 수 없는 파일. 이 툴에서 내보낸 JSON만 가능'; }
+  e.target.value = '';
+};
+
+// 한글 입력 상태에서도 동작하도록 e.key 대신 e.code 사용
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  const id = { KeyS: 'export', KeyO: 'import' }[e.code];
+  if (!id) return;
+  e.preventDefault();
+  if (!e.repeat && !$('dlg').open) $(id).click();
+});
+
+// 한글 조합 중이면 포커스를 뺐다 돌려놓아 마지막 글자를 확정한 뒤 추가. 조합 중 Enter가 두 번 들어와도 한 번만 실행
+let addTimer;
+addEventListener('keydown', e => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^(Numpad)?Enter$/.test(e.code)) return;
+  e.preventDefault();
+  if (e.repeat || $('dlg').open) return;
+  const el = document.activeElement;
+  if (e.isComposing) { el.blur(); el.focus(); }
+  clearTimeout(addTimer);
+  addTimer = setTimeout(() => $('add').requestSubmit(), 50);
+});
+
+// 다른 탭에서 바꾼 내용을 반영해 서로 덮어쓰지 않게 함
+addEventListener('storage', e => {
+  if (e.key !== KEY && e.key !== null) return;
+  if ($('dlg').open) $('dlg').close();
+  load();
+  render();
+});
+
+load();
+render();
+</script>
+</body>
+</html>
