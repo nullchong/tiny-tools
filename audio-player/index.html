@@ -26,7 +26,8 @@
   .row label { display: flex; align-items: center; gap: 8px; }
   #seek { flex: 1; min-width: 0; }
   #vol { width: 100px; }
-  #play { width: 44px; height: 36px; padding: 0; } /* ▶와 ⏸ 글자 폭이 달라 고정 */
+  #play { width: 44px; height: 36px; padding: 0; }
+  #play svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
   #step { width: 4em; box-sizing: border-box; }
   #name { margin-top: 8px; color: #555; word-break: break-all; }
 </style>
@@ -43,7 +44,7 @@
 
 <div class="card">
 <div class="row">
-  <button id="play">▶</button>
+  <button id="play" aria-label="재생"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
   <input type="range" id="seek" min="0" max="0" step="0.1" value="0">
   <span id="time">0:00 / 0:00</span>
 </div>
@@ -107,8 +108,13 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); load(e.dataTransfer.files[0]); };
 
 play.onclick = toggle;
-a.onplay = () => play.textContent = '⏸';
-a.onpause = () => play.textContent = '▶';
+// Google Material Symbols: play_arrow, pause
+const setIcon = playing => {
+  play.querySelector('path').setAttribute('d', playing ? 'M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z' : 'M320-200v-560l440 280-440 280Z');
+  play.setAttribute('aria-label', playing ? '일시정지' : '재생');
+};
+a.onplay = () => setIcon(true);
+a.onpause = () => setIcon(false);
 a.onloadedmetadata = () => seek.max = a.duration;
 a.ontimeupdate = () => {
   seek.value = a.currentTime;
