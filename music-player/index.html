@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 음악">
+<meta name="robots" content="noindex">
+<title>내 음악</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --line: #e5e5e5; --soft: #eee; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 17px/1.4 system-ui, sans-serif; background: #f6f6f6; color: #222; }
+  button { font: inherit; color: inherit; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid #ddd; border-radius: 8px; background: #fff; touch-action: manipulation; }
+  #pick, #toggle, #mode button[aria-pressed=true] { background: #222; border-color: #222; color: #fff; }
+  header { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.15rem; margin: 0 auto 0 0; }
+  main { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li button { width: 100%; padding: 10px 16px; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  li button[aria-current=true] { font-weight: 700; background: var(--soft); }
+  li button[aria-current=true]::before { content: "▶\FE0E  "; }
+  li button.bad { opacity: .6; }
+  li button.bad::after { content: " (재생할 수 없음)"; }
+  #empty { padding: 32px 24px; text-align: center; }
+  #empty button { width: 100%; min-height: 64px; font-size: 1.2rem; font-weight: 600; }
+  footer { background: #fff; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  #title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bar { width: 100%; height: 44px; margin: 0; display: block; accent-color: #222; }
+  .row { display: flex; gap: 8px; }
+  .row > button { flex: 1; }
+  #times { display: flex; justify-content: space-between; font-size: .85rem; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+  #mode { margin-top: 12px; }
+  #mode button[aria-pressed=true] { font-weight: 600; }
+  #hint { font-size: .85rem; margin: 6px 0 0; }
+  #help { border: 1px solid #ddd; border-radius: 8px; width: min(520px, 90vw); padding: 16px; line-height: 1.6; color: #222; }
+  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: #666; word-break: keep-all; overflow-wrap: anywhere; }
+  #help::backdrop { background: rgb(0 0 0 / .1); }
+</style>
+</head>
+<body>
+<header>
+  <h1>내 음악</h1>
+  <button id="clear" hidden>비우기</button>
+  <button id="add" hidden>곡 추가</button>
+  <button type="button" popovertarget="help">도움말</button>
+</header>
+<main>
+  <div id="empty">
+    <button id="pick">곡 고르기</button>
+    <p id="resume" hidden></p>
+    <p>곡은 저장하지 않습니다. 앱이 다시 열리면 다시 골라 주세요.</p>
+  </div>
+  <ol id="list"></ol>
+</main>
+<footer>
+  <div id="title">곡을 골라 주세요</div>
+  <input id="bar" type="range" min="0" max="0" value="0" step="1" aria-label="재생 위치">
+  <div id="times"><span id="now">0:00</span><span id="end">0:00</span></div>
+  <div class="row">
+    <button id="prev">이전</button>
+    <button id="toggle">재생</button>
+    <button id="next">다음</button>
+  </div>
+  <div id="mode">
+    <div class="row" role="group" aria-label="재생 모드">
+      <button data-type="playback">일반 모드</button>
+      <button data-type="ambient">CRD 모드</button>
+    </div>
+    <p id="hint"></p>
+  </div>
+</footer>
+<div id="help" popover>
+  <b>사용법</b>
+  <ul>
+    <li>아이폰에 설치: Safari로 이 페이지를 열고 공유, 홈 화면에 추가. 설치한 앱을 인터넷이 되는 곳에서 한 번 열어 두면 이후 오프라인에서도 열림</li>
+    <li>곡 추가: 파일 앱의 m4a, mp3 등을 여러 개 선택. 곡은 저장하지 않아 앱이 다시 열리면 다시 골라야 함</li>
+    <li>이어 듣기: 지난번에 듣던 파일을 다시 고르면 그 위치부터 시작</li>
+    <li>일반 모드: 화면을 잠가도 재생</li>
+    <li>CRD 모드: Chrome 원격 데스크톱(CRD)과 함께 재생. 화면을 잠그거나 CRD를 끄면 멈춤</li>
+  </ul>
+</div>
+<input id="files" type="file" accept="audio/*,.m4a,.mp3" multiple hidden>
+
+<script>
+const $ = id => document.getElementById(id);
+const audio = new Audio();
+// 곡이 자연스럽게 끝나면 iOS가 오디오를 닫아 백그라운드에서 다음 곡을 못 튼다.
+// loop로 끝나지 않게 두고, 처음으로 되감기는 순간 곡을 바꾼다.
+audio.loop = true;
+
+let tracks = [];      // { file, title, button, bad }
+let index = -1;
+let last = 0;         // 직전 재생 위치. 되감김을 알아내는 데 쓴다
+let startAt = 0;      // 이어 듣기 위치. 곡 정보를 읽은 뒤 적용한다
+let url = null;
+let saved = JSON.parse(localStorage.getItem('music-player.last') || 'null');  // { name, time }
+
+const titleOf = file => file.name.replace(/\.[^.]+$/, '').replace(/ \[[\w-]{11}\]$/, '');  // yt-dlp가 붙이는 영상 ID 제거
+const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+
+function remember(time) {
+  if (index < 0) return;
+  saved = { name: tracks[index].file.name, time };
+  localStorage.setItem('music-player.last', JSON.stringify(saved));
+}
+
+function show() {
+  $('bar').max = isFinite(audio.duration) ? audio.duration : 0;
+  $('bar').value = audio.currentTime;
+  $('bar').setAttribute('aria-valuetext', `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`);
+  $('now').textContent = fmt(audio.currentTime);
+  $('end').textContent = fmt(audio.duration);
+}
+
+function load(i, time = 0) {
+  tracks[index]?.button.removeAttribute('aria-current');
+  index = i;
+  const track = tracks[i], old = url;
+  url = URL.createObjectURL(track.file);
+  last = 0;
+  startAt = time;
+  audio.pause();
+  audio.src = url;
+  if (old) URL.revokeObjectURL(old);
+  track.button.setAttribute('aria-current', 'true');
+  $('title').textContent = track.title;
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: track.title });
+  remember(time);
+}
+
+function play() {
+  if (!tracks.length) return $('files').click();
+  audio.play().catch(e => { if (e.name === 'NotAllowedError') $('title').textContent = '재생 버튼을 한 번 더 눌러 주세요'; });
+}
+
+// 재생할 수 없는 곡은 건너뛴다. 목록 끝에서는 처음으로 돌아간다.
+function go(step) {
+  for (let n = 1; n <= tracks.length; n++) {
+    const i = (index + step * n + tracks.length * n) % tracks.length;
+    if (!tracks[i].bad) { load(i); return play(); }
+  }
+}
+
+// 직접 구간을 옮길 때는 last도 함께 바꿔, 곡이 끝나 되감긴 것과 구분한다.
+function seek(t) {
+  if (!isFinite(audio.duration)) return;
+  last = Math.max(0, Math.min(t, audio.duration));
+  audio.currentTime = last;
+  remember(last);
+  show();
+}
+
+function onTime() {
+  if (index < 0) return;
+  const now = audio.currentTime;
+  if (now < 1.5 && last - now > 2) return go(1);
+  last = now;
+  if (!startAt && Math.abs(now - saved.time) > 5) remember(now);
+  show();
+}
+audio.addEventListener('seeking', onTime);
+audio.addEventListener('timeupdate', onTime);
+audio.addEventListener('ended', () => go(1));
+audio.addEventListener('loadedmetadata', () => {
+  if (startAt) { const t = startAt; startAt = 0; seek(t); }
+  show();
+});
+
+audio.addEventListener('play', () => { $('toggle').textContent = '일시정지'; $('title').textContent = tracks[index].title; });
+audio.addEventListener('pause', () => {
+  $('toggle').textContent = '재생';
+  if (!startAt && audio.currentTime) remember(audio.currentTime);
+});
+audio.addEventListener('error', () => {
+  if (index < 0) return;
+  const track = tracks[index];
+  track.bad = true;
+  track.button.classList.add('bad');
+  $('title').textContent = `재생할 수 없음: ${track.title}`;
+  go(1);
+});
+
+audio.addEventListener('playing', () => {
+  if (!('mediaSession' in navigator)) return;
+  const on = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch {} };
+  on('play', play);
+  on('pause', () => audio.pause());
+  on('previoustrack', () => go(-1));
+  on('nexttrack', () => go(1));
+  on('seekto', d => seek(d.seekTime));
+  on('seekbackward', null);  // 비워 두지 않으면 이전/다음 대신 ±10초가 나올 수 있다
+  on('seekforward', null);
+});
+
+function refresh() {
+  const none = !tracks.length;
+  $('empty').hidden = !none;
+  $('add').hidden = $('clear').hidden = none;
+  $('resume').hidden = !saved;
+  if (saved) $('resume').textContent = `지난번에 듣던 곡: ${titleOf(saved)} (${fmt(saved.time)})`;
+}
+
+$('files').onchange = e => {
+  const first = !tracks.length;
+  for (const file of e.target.files) {
+    const track = { file, title: titleOf(file), button: document.createElement('button'), bad: false };
+    track.button.textContent = track.title;
+    track.button.onclick = () => {
+      track.bad = false;
+      track.button.classList.remove('bad');
+      load(tracks.indexOf(track));
+      play();
+    };
+    const li = document.createElement('li');
+    li.append(track.button);
+    $('list').append(li);
+    tracks.push(track);
+  }
+  e.target.value = '';  // 같은 파일을 다시 골라도 change가 일어나게
+  if (first && tracks.length) {
+    const i = saved ? tracks.findIndex(t => t.file.name === saved.name) : -1;
+    i < 0 ? load(0) : load(i, saved.time);
+  }
+  refresh();
+};
+
+$('clear').onclick = () => {
+  if (!confirm('목록을 비울까요? 원본 파일은 그대로 있습니다.')) return;
+  audio.pause();
+  tracks = [];
+  index = -1;
+  audio.removeAttribute('src');
+  audio.load();
+  URL.revokeObjectURL(url);
+  url = null;
+  $('list').replaceChildren();
+  $('title').textContent = '곡을 골라 주세요';
+  show();
+  refresh();
+};
+
+$('pick').onclick = $('add').onclick = () => $('files').click();
+$('toggle').onclick = () => audio.paused ? play() : audio.pause();
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('bar').oninput = e => seek(+e.target.value);
+
+// playback: 화면을 잠가도 나오지만 CRD와 서로 끊는다.
+// ambient: CRD와 함께 나오지만 화면을 잠그면 멈춘다.
+function setMode(type) {
+  navigator.audioSession.type = type;
+  localStorage.setItem('music-player.mode', type);
+  for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.type === type);
+  $('hint').textContent = type === 'ambient'
+    ? 'CRD를 켜도 음악이 나옵니다. 화면을 잠그거나 CRD를 끄면 멈춥니다.'
+    : '화면을 잠가도 음악이 나옵니다. CRD를 켜면 멈춥니다.';
+  if (!audio.paused) { audio.pause(); play(); }  // 실기기 시험에서 ambient로 바꾼 뒤 다시 재생한 것과 같은 순서
+}
+if (navigator.audioSession) {
+  for (const b of document.querySelectorAll('#mode button')) b.onclick = () => setMode(b.dataset.type);
+  setMode(localStorage.getItem('music-player.mode') === 'ambient' ? 'ambient' : 'playback');
+} else {
+  $('mode').hidden = true;
+}
+
+refresh();
+navigator.serviceWorker?.register('sw.js').catch(() => {});  // file://에서는 등록할 수 없지만 재생은 된다
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@
 - 형식: `gitmoji 한글 제목` (예: `💄 스타일 수정`, `✨ 새로운 기능`)
 - Conventional Commits 타입 접두어(`feat:`, `style:` 등) 붙이지 말 것. `💄 style: 스타일 수정` ❌
 - 변경 성격에 맞는 gitmoji 사용
+- `Co-Authored-By:` 적지 말 것
 - PowerShell here-string(`@'...'@`) 사용 금지. 변수에 담아 사용:
 
 ```powershell
@@ -49,4 +50,8 @@ todo.md                 다음에 만들 툴 후보
 audio-player/index.html 오디오 재생기 (m4a 재생, 단축키, 배속)
 png-compressor/index.html PNG 용량 줄이기 (256색 정리, 여러 장 처리)
 link-archive/index.html 링크 아카이브 (카테고리, 여러 줄 추가, JSON 백업)
+music-player/index.html 음악 재생기 (아이폰용, 연속 재생, CRD 모드)
+music-player/sw.js      음악 재생기 오프라인 실행
+music-player/icon.png   음악 재생기 홈 화면 아이콘 (흰 배경)
+music-player/favicon.png 음악 재생기 브라우저 탭 아이콘 (투명 배경)
 ```
