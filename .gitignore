@@ -4,3 +4,6 @@
 .DS_Store
 Thumbs.db
 link-archive/*.json
+
+# 툴별 작업용 PRD (루트 PRD.md는 커밋)
+*/PRD.md

@@ -10,19 +10,26 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-  :root { --line: #e5e5e5; --soft: #eee; }
+  :root { --line: #e5e5e5; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 17px/1.4 system-ui, sans-serif; background: #f6f6f6; color: #222; }
   button { font: inherit; color: inherit; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid #ddd; border-radius: 8px; background: #fff; touch-action: manipulation; }
   #pick, #toggle, #mode button[aria-pressed=true] { background: #222; border-color: #222; color: #fff; }
   header { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line); }
+  header button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
+  header svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
+  header button:last-child { margin-right: -12px; }  /* 아이콘 끝을 아래 내용의 오른쪽 선에 맞춤 */
   h1 { font-size: 1.15rem; margin: 0 auto 0 0; }
   main { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
-  ol { list-style: none; margin: 0; padding: 0; }
-  li button { width: 100%; padding: 10px 16px; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  li button[aria-current=true] { font-weight: 700; background: var(--soft); }
-  li button[aria-current=true]::before { content: "▶\FE0E  "; }
+  ol { list-style: none; margin: 0; padding: 8px; counter-reset: n; }
+  li { counter-increment: n; }
+  li button { position: relative; width: 100%; padding: 10px 12px 10px 48px; text-align: left; border: 0; background: none; overflow-wrap: anywhere; }
+  li button::before { content: counter(n); position: absolute; left: 4px; top: 10px; width: 32px; height: 24px; line-height: 24px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; color: #666; }
+  li button[aria-current=true] { font-weight: 700; background: #fff; }
+  li button[aria-current=true]::before { content: ""; background: #222; -webkit-mask: var(--icon) center / 24px no-repeat; mask: var(--icon) center / 24px no-repeat; }
+  #list { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z'/%3E%3C/svg%3E"); }
+  #list.playing { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-200v-560l440 280-440 280Z'/%3E%3C/svg%3E"); }
   li button.bad { opacity: .6; }
   li button.bad::after { content: " (재생할 수 없음)"; }
   #empty { padding: 32px 24px; text-align: center; }
@@ -32,10 +39,14 @@
   #bar { width: 100%; height: 44px; margin: 0; display: block; accent-color: #222; }
   .row { display: flex; gap: 8px; }
   .row > button { flex: 1; }
-  #controls { justify-content: center; align-items: center; gap: 28px; margin-top: 12px; }
+  #controls { justify-content: space-between; align-items: center; gap: 0; max-width: 360px; margin: 12px auto 0; }
   #controls button { flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; }
   #controls #toggle { width: 64px; height: 64px; }
+  #controls #shuffle, #controls #repeat { width: 44px; height: 44px; }
+  #controls #repeat.one { background: #222; color: #fff; }
+  #controls button:disabled { opacity: .3; }
   .row svg { display: block; width: 36px; height: 36px; margin: auto; fill: currentColor; }
+  #shuffle svg, #repeat svg { width: 24px; height: 24px; }
   #times { display: flex; justify-content: space-between; font-size: .85rem; font-variant-numeric: tabular-nums; }
   #mode { margin-top: 12px; }
   #mode button[aria-pressed=true] { font-weight: 600; }
@@ -48,9 +59,9 @@
 <body>
 <header>
   <h1>내 음악</h1>
-  <button id="clear" hidden>비우기</button>
-  <button id="add" hidden>곡 추가</button>
-  <button type="button" popovertarget="help">도움말</button>
+  <button id="add" aria-label="곡 추가" hidden><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg></button>
+  <button id="clear" aria-label="비우기" hidden><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M600-240v-80h160v80H600Zm0-320v-80h280v80H600Zm0 160v-80h240v80H600ZM120-640H80v-80h160v-60h160v60h160v80h-40v360q0 33-23.5 56.5T440-200H200q-33 0-56.5-23.5T120-280v-360Zm80 0v360h240v-360H200Zm0 0v360-360Z"/></svg></button>
+  <button type="button" popovertarget="help" aria-label="도움말"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M513.5-254.5Q528-269 528-290t-14.5-35.5Q499-340 478-340t-35.5 14.5Q428-311 428-290t14.5 35.5Q457-240 478-240t35.5-14.5ZM442-394h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg></button>
 </header>
 <main>
   <div id="empty">
@@ -65,9 +76,11 @@
   <input id="bar" type="range" min="0" max="0" value="0" step="1" aria-label="재생 위치">
   <div id="times"><span id="now">0:00</span><span id="end">0:00</span></div>
   <div class="row" id="controls">
+    <button id="shuffle" aria-label="섞기"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M560-160v-80h104L537-367l57-57 126 126v-102h80v240H560Zm-344 0-56-56 504-504H560v-80h240v240h-80v-104L216-160Zm151-377L160-744l56-56 207 207-56 56Z"/></svg></button>
     <button id="prev" aria-label="이전"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-240v-480h80v480h-80Zm520 0L380-480l360-240v480Z"/></svg></button>
     <button id="toggle" aria-label="재생"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M320-200v-560l440 280-440 280Z"/></svg></button>
     <button id="next" aria-label="다음"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M660-240v-480h80v480h-80Zm-440 0v-480l360 240-360 240Z"/></svg></button>
+    <button id="repeat" aria-label="전체 반복"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z"/></svg></button>
   </div>
   <div id="mode">
     <div class="row" role="group" aria-label="재생 모드">
@@ -83,6 +96,8 @@
     <li>아이폰에 설치: Safari로 이 페이지를 열고 공유, 홈 화면에 추가. 설치한 앱을 인터넷이 되는 곳에서 한 번 열어 두면 이후 오프라인에서도 열림</li>
     <li>곡 추가: 파일 앱의 m4a, mp3 등을 여러 개 선택. 곡은 저장하지 않아 앱이 다시 열리면 다시 골라야 함</li>
     <li>이어 듣기: 지난번에 듣던 파일을 다시 고르면 그 위치부터 시작</li>
+    <li>섞기: 누를 때마다 목록 순서를 섞음. 듣던 곡은 맨 위로 옮기고 계속 재생</li>
+    <li>반복: 누를 때마다 전체 반복과 한 곡 반복(아이콘에 1 표시)을 전환</li>
     <li>일반 모드: 화면을 잠가도 재생</li>
     <li>CRD 모드: Chrome 원격 데스크톱(CRD)과 함께 재생. 화면을 잠그거나 CRD를 끄면 멈춤</li>
   </ul>
@@ -101,6 +116,7 @@ let index = -1;
 let last = 0;         // 직전 재생 위치. 되감김을 알아내는 데 쓴다
 let startAt = 0;      // 이어 듣기 위치. 곡 정보를 읽은 뒤 적용한다
 let url = null;
+let one = localStorage.getItem('music-player.repeat') === 'one';  // 한 곡 반복
 let saved = JSON.parse(localStorage.getItem('music-player.last') || 'null');  // { name, time }
 
 const titleOf = file => file.name.replace(/\.[^.]+$/, '').replace(/ \[[\w-]{11}\]$/, '');  // yt-dlp가 붙이는 영상 ID 제거
@@ -161,14 +177,14 @@ function seek(t) {
 function onTime() {
   if (index < 0) return;
   const now = audio.currentTime;
-  if (now < 1.5 && last - now > 2) return go(1);
+  if (!one && now < 1.5 && last - now > 2) return go(1);
   last = now;
   if (!startAt && Math.abs(now - saved.time) > 5) remember(now);
   show();
 }
 audio.addEventListener('seeking', onTime);
 audio.addEventListener('timeupdate', onTime);
-audio.addEventListener('ended', () => go(1));
+audio.addEventListener('ended', () => go(one ? 0 : 1));
 audio.addEventListener('loadedmetadata', () => {
   if (startAt) { const t = startAt; startAt = 0; seek(t); }
   show();
@@ -176,6 +192,7 @@ audio.addEventListener('loadedmetadata', () => {
 
 // Google Material Symbols: play_arrow, pause
 const setIcon = playing => {
+  $('list').classList.toggle('playing', playing);
   $('toggle').querySelector('path').setAttribute('d', playing ? 'M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z' : 'M320-200v-560l440 280-440 280Z');
   $('toggle').setAttribute('aria-label', playing ? '일시정지' : '재생');
 };
@@ -209,6 +226,7 @@ function refresh() {
   const none = !tracks.length;
   $('empty').hidden = !none;
   $('add').hidden = $('clear').hidden = none;
+  $('shuffle').disabled = none;
   $('resume').hidden = !saved;
   if (saved) $('resume').textContent = `지난번에 듣던 곡: ${titleOf(saved)} (${fmt(saved.time)})`;
 }
@@ -256,6 +274,29 @@ $('pick').onclick = $('add').onclick = () => $('files').click();
 $('toggle').onclick = () => audio.paused ? play() : audio.pause();
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
+$('shuffle').onclick = () => {
+  $('shuffle').animate([{ background: '#222', color: '#fff' }, { background: '#222', color: '#fff', offset: .4 }, {}], 700);  // 눌렸다는 표시
+  const [now] = tracks.splice(index, 1);
+  for (let i = tracks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+  }
+  tracks.unshift(now);
+  index = 0;
+  $('list').append(...tracks.map(t => t.button.parentNode));
+  document.querySelector('main').scrollTop = 0;
+};
+
+// Google Material Symbols: repeat, repeat_one
+function setRepeat(on) {
+  one = on;
+  localStorage.setItem('music-player.repeat', one ? 'one' : 'all');
+  $('repeat').querySelector('path').setAttribute('d', one ? 'M460-360v-180h-60v-60h120v240h-60ZM280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z' : 'M280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z');
+  $('repeat').classList.toggle('one', one);
+  $('repeat').setAttribute('aria-label', one ? '한 곡 반복' : '전체 반복');
+}
+$('repeat').onclick = () => setRepeat(!one);
+setRepeat(one);
 $('bar').oninput = e => seek(+e.target.value);
 
 // playback: 화면을 잠가도 나오지만 CRD와 서로 끊는다.
