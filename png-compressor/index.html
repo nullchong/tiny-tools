@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>이미지 용량 줄이기</title>
+<title>이미지 줄이기</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #f6f6f6; color: #222; }
-  button { border: 1px solid #ddd; border-radius: 8px; background: #fff; color: inherit; padding: 8px; }
+  button, input { border: 1px solid #ddd; border-radius: 8px; background: #fff; color: inherit; padding: 8px; }
   button { font: inherit; font-size: 14px; padding: 8px 12px; cursor: pointer; }
   button:hover { background: #eee; }
   .primary { background: #222; border-color: #222; color: #fff; }
   .primary:hover { background: #444; }
+  button:disabled { opacity: .4; pointer-events: none; }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
   h1 { flex: 1 0 auto; margin: 0; }
   #help { border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; }
@@ -18,30 +19,45 @@
   #help::backdrop { background: rgb(0 0 0 / .1); }
   #drop { border: 2px dashed #ccc; border-radius: 8px; background: #fff; padding: 24px; text-align: center; }
   #drop.over { border-color: #222; background: #eee; }
+  #actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 16px; font-size: 14px; }
+  input[type=number] { font: inherit; width: 80px; }
+  .dims { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; font-size: 14px; }
   #list { list-style: none; padding: 0; margin: 16px 0; }
-  #list li { display: flex; align-items: center; gap: 8px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; padding: 8px 16px; min-height: 38px; margin-top: 8px; }
-  .name { flex: 1; word-break: break-all; }
+  #list li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; padding: 8px 16px; min-height: 38px; margin-top: 8px; }
+  #list li > * { grid-column: 1; }
+  #list li button { grid-area: 1 / 2 / 4; }
+  .name { word-break: break-all; }
   small { color: #666; }
 </style>
 </head>
 <body>
 <header>
-  <h1>이미지 용량 줄이기</h1>
+  <h1>이미지 줄이기</h1>
   <button type="button" popovertarget="help">도움말</button>
 </header>
 <div id="drop">
   PNG, JPG, WebP를 여기로 끌어다 놓거나 <button type="button" id="pick" class="primary">파일 선택</button>
   <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden>
 </div>
-<ul id="list" aria-live="polite"></ul>
+<form id="form">
+  <div id="actions">
+    <label><input type="checkbox" id="sizeOnly"> 크기만 줄이기</label>
+    <button id="shrink" class="primary" disabled>줄이기</button>
+  </div>
+  <ul id="list" aria-live="polite"></ul>
+</form>
 
 <div id="help" popover>
   <b>사용법</b>
   <ul>
     <li>Ctrl+O: 파일 열기</li>
-    <li>이미지를 열면 바로 줄이고, 저장을 누르면 '이름-min'으로 받음. 형식은 유지되고 원본은 그대로 남음</li>
+    <li>파일을 더 열면 목록 아래에 추가됨. 목록을 비우려면 새로고침</li>
+    <li>파일을 열고 줄이기를 누르면 목록의 사진을 모두 줄임. 저장을 누르면 '이름-min'으로 받음. 형식은 유지되고 원본은 그대로 남음</li>
     <li>PNG: 색을 256개 이하로 정리하는 방식. 원래 256색 이하면 화질 변화 없음. 사진이나 그라데이션은 화질이 조금 달라질 수 있음</li>
     <li>JPG, WebP: 품질 80%로 다시 저장하는 방식. 화질이 조금 달라질 수 있고, 반복해서 줄이면 더 나빠짐</li>
+    <li>가로, 세로: 처음에는 원래 크기가 들어 있음. 한쪽만 바꾸면 다른 쪽은 비율에 맞춰 바뀜. 원래보다 크게는 할 수 없고, 비우면 원래 크기로 처리</li>
+    <li>크기만 줄이기: 압축하지 않고 가로와 세로만 줄임. PNG는 색을 그대로 두고, JPG와 WebP는 품질 95%로 저장. 용량은 덜 줄거나 늘 수 있음</li>
+    <li>줄인 뒤 크기를 바꾸고 줄이기를 다시 누르면 원본에서 새로 줄임</li>
     <li>촬영 정보 같은 부가 정보는 제거됨</li>
     <li>이미지는 이 브라우저 안에서만 처리됨</li>
   </ul>
@@ -50,6 +66,7 @@
 <script>
 const MAX_COLORS = 256; // 팔레트 PNG 규격 상한
 const QUALITY = 0.8; // JPG, WebP 저장 품질
+const SIZE_ONLY_QUALITY = 0.95; // 크기만 줄일 때의 JPG, WebP 저장 품질
 const MAX_PIXELS = 50e6; // ponytail: 메인 스레드에서 처리하므로 상한을 둠. 더 큰 이미지가 필요하면 Worker로 이동
 
 // 완전 투명, 반투명, 불투명은 서로 섞지 않음 (불투명한 면이 살짝 비치는 것 방지)
@@ -184,7 +201,8 @@ function detectType(bytes) {
   if (s.startsWith('RIFF') && s.endsWith('WEBP')) return 'image/webp';
 }
 
-async function compress(file) {
+// 처리할 수 있는 파일인지 확인하고 이미지를 엶
+async function openImage(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectType(bytes);
   if (!type) throw new Error('PNG, JPG, WebP 파일이 아님');
@@ -198,16 +216,25 @@ async function compress(file) {
   }
   if (animated) throw new Error('움직이는 이미지는 지원하지 않음');
   const bmp = await createImageBitmap(file).catch(() => { throw new Error('열 수 없는 이미지'); });
-  const { width: w, height: h } = bmp;
-  if (w * h > MAX_PIXELS || Math.max(w, h) > 16384) throw new Error('이미지가 너무 큼');
+  const { width, height } = bmp;
+  if (width * height > MAX_PIXELS || Math.max(width, height) > 16384) {
+    bmp.close();
+    throw new Error(`${width}×${height}, 이미지가 너무 큼`);
+  }
+  return { type, bmp };
+}
+
+async function compress(file, w, h, sizeOnly) {
+  const { type, bmp } = await openImage(file);
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(bmp, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
   bmp.close();
-  if (type !== 'image/png') {
-    const blob = await new Promise(r => canvas.toBlob(r, type, QUALITY));
+  if (sizeOnly || type !== 'image/png') {
+    const blob = await new Promise(r => canvas.toBlob(r, type, sizeOnly ? SIZE_ONLY_QUALITY : QUALITY));
     // 저장을 지원하지 않는 형식이면 브라우저가 PNG로 대신 만듦 (Safari의 WebP)
     if (blob?.type !== type) throw new Error('이 브라우저는 이 형식의 저장을 지원하지 않음');
     return blob;
@@ -219,51 +246,109 @@ async function compress(file) {
 
 const $ = id => document.getElementById(id);
 const size = n => n < 1024 ? `${n}B` : n < 1048576 ? `${(n / 1024).toFixed(1)}KB` : `${(n / 1048576).toFixed(1)}MB`;
-let run = 0, urls = [];
+const el = (tag, props, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const paint = () => new Promise(r => setTimeout(r, 30)); // 계산 전에 화면을 먼저 갱신
+const rows = [];
+let busy = 0;
+
+// 파일을 열거나 줄이는 동안에는 줄이기 버튼을 막음
+function setBusy(change) {
+  busy += change;
+  $('shrink').disabled = busy > 0 || !rows.length;
+}
+
+// 결과를 지우고 줄이기 전 상태로 되돌림
+function reset(row) {
+  row.version++; // 처리 중이던 결과는 버림
+  row.done = false;
+  row.save?.remove();
+  URL.revokeObjectURL(row.url);
+  row.info.textContent = size(row.f.size);
+}
+
+// 한 변을 value로 맞추고 다른 변은 비율에 맞춤
+function setSide(row, side, value) {
+  const other = side === 'w' ? 'h' : 'w';
+  row[side].value = value;
+  row[other].value = Math.max(1, Math.round(value * row[other].max / row[side].max));
+  reset(row);
+}
+
+function addInputs(row, width, height) {
+  const input = (side, label, max) => {
+    row[side] = el('input', { type: 'number', min: 1, max, value: max, placeholder: max, ariaLabel: `${row.f.name} ${label}` });
+    row[side].oninput = () => {
+      const v = row[side].valueAsNumber;
+      if (v > 0) return setSide(row, side, v);
+      row[side === 'w' ? 'h' : 'w'].value = '';
+      reset(row);
+    };
+    return el('label', {}, `${label} `, row[side]);
+  };
+  row.info.before(el('div', { className: 'dims' }, input('w', '가로', width), input('h', '세로', height), 'px'));
+  reset(row);
+}
 
 async function load(files) {
   files = [...files];
   if (!files.length) return;
-  const id = ++run; // 처리 중 새 파일을 열면 이전 작업은 중단
-  urls.forEach(u => URL.revokeObjectURL(u));
-  urls = [];
-  const rows = files.map(f => {
-    const li = document.createElement('li'), name = document.createElement('span'), info = document.createElement('small');
-    name.className = 'name';
-    name.textContent = f.name;
-    info.textContent = '대기 중';
-    li.append(name, info);
-    return { f, li, info };
+  setBusy(1);
+  const opened = files.map(f => {
+    const info = el('small', { textContent: '여는 중…' });
+    return { f, info, version: 0, li: el('li', {}, el('span', { className: 'name', textContent: f.name }), info) };
   });
-  $('list').replaceChildren(...rows.map(r => r.li));
-  for (const { f, li, info } of rows) {
-    info.textContent = '줄이는 중…';
-    await new Promise(r => setTimeout(r, 30)); // 계산 전에 화면을 먼저 갱신
-    if (id !== run) return;
+  $('list').append(...opened.map(r => r.li));
+  for (const row of opened) {
     try {
-      const blob = await compress(f);
-      if (id !== run) return;
-      if (blob.size >= f.size) { info.textContent = `${size(f.size)}, 더 줄일 수 없음`; continue; }
-      info.textContent = `${size(f.size)} → ${size(blob.size)} (-${Math.floor((1 - blob.size / f.size) * 100)}%)`;
-      const url = URL.createObjectURL(blob), save = document.createElement('button');
-      urls.push(url);
-      save.type = 'button';
-      save.textContent = '저장';
-      save.setAttribute('aria-label', `${f.name} 저장`);
-      save.onclick = () => {
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = f.name.replace(/\.(png|jpe?g|webp)$/i, '') + '-min.' + blob.type.slice(6).replace('jpeg', 'jpg');
-        link.click();
-      };
-      li.append(save);
+      const { bmp } = await openImage(row.f);
+      const { width, height } = bmp;
+      bmp.close();
+      addInputs(row, width, height);
+      rows.push(row);
     } catch (e) {
-      if (id !== run) return;
-      info.textContent = e.message;
+      row.info.textContent = e.message;
     }
   }
+  setBusy(-1);
 }
 
+async function shrink() {
+  setBusy(1);
+  for (const row of [...rows]) { // 줄이는 중에 추가된 사진은 제외
+    if (row.done) continue;
+    const { f, info, version } = row;
+    info.textContent = '줄이는 중…';
+    await paint();
+    if (version !== row.version) continue;
+    const w = +(row.w.value || row.w.max), h = +(row.h.value || row.h.max);
+    const resized = w < row.w.max || h < row.h.max, sizeOnly = $('sizeOnly').checked;
+    if (sizeOnly && !resized) { info.textContent = `${size(f.size)}, 크기를 바꾸지 않아 줄이지 않음`; continue; }
+    try {
+      const blob = await compress(f, w, h, sizeOnly);
+      if (version !== row.version) continue;
+      row.done = true;
+      // 크기를 줄인 이미지는 용량이 늘어도 저장 가능
+      if (blob.size >= f.size && !resized) { info.textContent = `${size(f.size)}, 더 줄일 수 없음`; continue; }
+      const saved = Math.floor((1 - blob.size / f.size) * 100);
+      info.textContent = `${size(f.size)} → ${size(blob.size)}${saved > 0 ? ` (-${saved}%)` : ''}`;
+      row.url = URL.createObjectURL(blob);
+      const download = f.name.replace(/\.(png|jpe?g|webp)$/i, '') + '-min.' + blob.type.slice(6).replace('jpeg', 'jpg');
+      row.save = el('button', { type: 'button', textContent: '저장', ariaLabel: `${f.name} 저장` });
+      row.save.onclick = () => el('a', { href: row.url, download }).click();
+      row.li.append(row.save);
+    } catch (e) {
+      if (version === row.version) info.textContent = e.message;
+    }
+  }
+  setBusy(-1);
+}
+
+$('form').onsubmit = e => { e.preventDefault(); if (!$('shrink').disabled) shrink(); };
+$('sizeOnly').onchange = () => rows.forEach(reset); // 방식이 바뀌면 이전 결과는 버림
 $('pick').onclick = () => $('file').click();
 $('file').onchange = e => { load(e.target.files); e.target.value = ''; }; // 같은 파일 다시 열기 허용
 // e.code 사용: 한글 입력 상태에서도 동작
