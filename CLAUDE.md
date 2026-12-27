@@ -42,6 +42,8 @@ $msg = "✨ 제목`n`n- 항목1`n- 항목2"; git commit -m $msg
 
 ```
 index.html              툴 목록 페이지 (각 툴 링크)
+profile.webp            메인 화면 프로필 그림 (256px)
+favicon.png             메인 화면 브라우저 탭 아이콘 (동그란 프로필 그림)
 README.md               소개, 여는 법, 툴 추가 규칙
 PRD.md                  공통 원칙과 툴별 요구사항
 CLAUDE.md               작업 규칙

@@ -4,23 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오디오 재생기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){path{fill:%23fff}}%3C/style%3E%3Cpath d='M280-120h-80q-33 0-56.5-23.5T120-200v-280q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480v280q0 33-23.5 56.5T760-120h-80q-33 0-56.5-23.5T600-200v-160q0-33 23.5-56.5T680-440h80v-40q0-117-81.5-198.5T480-760q-117 0-198.5 81.5T200-480v40h80q33 0 56.5 23.5T360-360v160q0 33-23.5 56.5T280-120Z'/%3E%3C/svg%3E">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #f6f6f6; color: #222; }
+  :root { color-scheme: light; --bg: #fff5f8; --text: #3a2a33; --sub: #7a5c69; --main: #b3173f; --deep: #8f1232; --accent: #ff7aa8; --soft: #ffe3ec; --line: #f6cfdc; --shadow: 0 4px 14px rgb(255 122 168 / .18); }
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: var(--bg); color: var(--text); }
   input, select { font: inherit; }
-  input[type=number], select, button { border: 1px solid #ddd; border-radius: 8px; background: #fff; color: inherit; padding: 8px; }
+  input[type=number], select, button { border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit; padding: 8px; }
   button { font: inherit; font-size: 14px; padding: 8px 12px; cursor: pointer; }
-  button:hover { background: #eee; }
-  .primary { background: #222; border-color: #222; color: #fff; }
-  .primary:hover { background: #444; }
+  button:hover { background: var(--soft); }
+  .primary { background: var(--main); border-color: var(--main); color: #fff; }
+  .primary:hover { background: var(--deep); }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  [popovertarget=help] { color: var(--sub); width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; margin-right: -8px; }
+  [popovertarget=help] svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
   h1 { flex: 1 0 auto; margin: 0; }
-  #help { border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; }
-  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: #666; word-break: keep-all; overflow-wrap: anywhere; }
-  #help::backdrop { background: rgb(0 0 0 / .1); }
-  input[type=range] { accent-color: #222; }
-  #drop { border: 2px dashed #ccc; border-radius: 8px; background: #fff; padding: 24px; text-align: center; }
-  #drop.over { border-color: #222; background: #eee; }
-  .card { border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; padding: 16px; margin-top: 16px; }
+  #help { border: 1px solid var(--line); border-radius: 16px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; box-shadow: var(--shadow); color: var(--text); }
+  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); word-break: keep-all; overflow-wrap: anywhere; }
+  #help::backdrop { background: rgb(58 42 51 / .2); }
+  input[type=range] { accent-color: var(--main); }
+  #drop { border: 2px dashed var(--accent); border-radius: 16px; background: #fff; padding: 24px; text-align: center; }
+  #drop.over { border-color: var(--main); background: var(--soft); }
+  .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 16px; margin-top: 16px; box-shadow: var(--shadow); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .row + .row { margin-top: 16px; }
   .row label { display: flex; align-items: center; gap: 8px; }
@@ -29,13 +33,15 @@
   #play { width: 44px; height: 36px; padding: 0; }
   #play svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
   #step { width: 4em; box-sizing: border-box; }
-  #name { margin-top: 8px; color: #555; word-break: break-all; }
+  #name { margin-top: 8px; color: var(--sub); word-break: break-all; }
+  h1::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cpath d='M280-120h-80q-33 0-56.5-23.5T120-200v-280q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480v280q0 33-23.5 56.5T760-120h-80q-33 0-56.5-23.5T600-200v-160q0-33 23.5-56.5T680-440h80v-40q0-117-81.5-198.5T480-760q-117 0-198.5 81.5T200-480v40h80q33 0 56.5 23.5T360-360v160q0 33-23.5 56.5T280-120Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 </style>
 </head>
 <body>
 <header>
   <h1>오디오 재생기</h1>
-  <button type="button" popovertarget="help">도움말</button>
+  <button type="button" popovertarget="help" aria-label="도움말"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M513.5-254.5Q528-269 528-290t-14.5-35.5Q499-340 478-340t-35.5 14.5Q428-311 428-290t14.5 35.5Q457-240 478-240t35.5-14.5ZM442-394h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg></button>
 </header>
 <div id="drop">
   파일을 여기로 끌어다 놓거나 <label><button type="button" class="primary" onclick="this.nextElementSibling.click()">파일 선택</button><input type="file" id="file" accept=".m4a,audio/*" hidden></label>

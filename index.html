@@ -4,23 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>초경량 툴 모음</title>
+<link rel="icon" href="favicon.png">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #f6f6f6; color: #222; }
-  h1 { margin: 0 0 16px; }
+  :root { color-scheme: light; --bg: #fff5f8; --text: #3a2a33; --sub: #7a5c69; --main: #b3173f; --deep: #8f1232; --accent: #ff7aa8; --soft: #ffe3ec; --line: #f6cfdc; --shadow: 0 4px 14px rgb(255 122 168 / .18); }
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: var(--bg); color: var(--text); }
+  .pfp { display: block; width: 96px; height: 96px; margin: 0 auto 8px; border-radius: 50%; box-shadow: var(--shadow); transition: transform .15s; }
+  .pfp:hover { transform: scale(1.05); outline: 3px solid var(--accent); }
+  .pfp img { display: block; border-radius: 50%; }
+  .intro { margin: -8px 0 20px; text-align: center; font-size: 14px; color: var(--sub); word-break: keep-all; text-wrap: balance; }
+  h1 { text-align: center; margin: 0 0 16px; }
   ul { list-style: none; padding: 0; margin: 0; }
   li { margin-top: 8px; }
-  li a { display: block; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; padding: 16px; color: inherit; text-decoration: none; }
-  li a:hover { background: #eee; }
-  small { display: block; margin-top: 4px; color: #666; }
+  li a { display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 16px; color: inherit; text-decoration: none; box-shadow: var(--shadow); }
+  li a:hover { background: var(--soft); }
+  li img { grid-row: 1 / 3; }
+  small { display: block; margin-top: 4px; color: var(--sub); }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 </style>
 </head>
 <body>
+<a class="pfp" href="https://nullchong.github.io/"><img src="profile.webp" width="96" height="96" alt="늘춍 링크 모음"></a>
 <h1>초경량 툴 모음</h1>
+<p class="intro">설치 없이 사용하는 가벼운 웹 도구 모음</p>
 <ul>
-  <li><a href="audio-player/index.html"><b>오디오 재생기</b><small>m4a 등 오디오 재생, 단축키, 배속</small></a></li>
-  <li><a href="png-compressor/index.html"><b>이미지 줄이기</b><small>PNG, JPG, WebP의 크기와 용량을 줄이기</small></a></li>
-  <li><a href="link-archive/index.html"><b>링크 아카이브</b><small>카테고리별 링크 보관, 여러 개 한 번에 추가</small></a></li>
-  <li><a href="music-player/index.html"><b>음악 재생기</b><small>아이폰용, 여러 곡 연속 재생, 오프라인 실행</small></a></li>
+  <li><a href="music-player/index.html"><img src="music-player/favicon.png" width="32" height="32" alt=""><b>음악 재생기</b><small>아이폰용, 여러 곡 연속 재생, 오프라인 실행</small></a></li>
+  <li><a href="link-archive/index.html"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cpath d='M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h120q17 0 28.5 11.5T440-640q0 17-11.5 28.5T400-600H280q-50 0-85 35t-35 85q0 50 35 85t85 35h120q17 0 28.5 11.5T440-320q0 17-11.5 28.5T400-280H280Zm80-160q-17 0-28.5-11.5T320-480q0-17 11.5-28.5T360-520h240q17 0 28.5 11.5T640-480q0 17-11.5 28.5T600-440H360Zm200 160q-17 0-28.5-11.5T520-320q0-17 11.5-28.5T560-360h120q50 0 85-35t35-85q0-50-35-85t-85-35H560q-17 0-28.5-11.5T520-640q0-17 11.5-28.5T560-680h120q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H560Z'/%3E%3C/svg%3E" width="32" height="32" alt=""><b>링크 아카이브</b><small>카테고리별 링크 보관, 여러 개 한 번에 추가</small></a></li>
+  <li><a href="png-compressor/index.html"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cpath d='M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h400q12 0 18-11t-2-21L586-459q-6-8-16-8t-16 8L450-320l-74-99q-6-8-16-8t-16 8l-80 107q-8 10-2 21t18 11Z'/%3E%3C/svg%3E" width="32" height="32" alt=""><b>이미지 줄이기</b><small>PNG, JPG, WebP의 크기와 용량을 줄이기</small></a></li>
+  <li><a href="audio-player/index.html"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cpath d='M280-120h-80q-33 0-56.5-23.5T120-200v-280q0-75 28.5-140.5t77-114q48.5-48.5 114-77T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480v280q0 33-23.5 56.5T760-120h-80q-33 0-56.5-23.5T600-200v-160q0-33 23.5-56.5T680-440h80v-40q0-117-81.5-198.5T480-760q-117 0-198.5 81.5T200-480v40h80q33 0 56.5 23.5T360-360v160q0 33-23.5 56.5T280-120Z'/%3E%3C/svg%3E" width="32" height="32" alt=""><b>오디오 재생기</b><small>m4a 등 오디오 재생, 단축키, 배속</small></a></li>
 </ul>
 </body>
 </html>

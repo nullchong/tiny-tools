@@ -10,14 +10,15 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
-  :root { --line: #e5e5e5; }
+  :root { color-scheme: light; --bg: #fff5f8; --text: #3a2a33; --sub: #7a5c69; --main: #b3173f; --deep: #8f1232; --accent: #ff7aa8; --soft: #ffe3ec; --line: #f6cfdc; --shadow: 0 4px 14px rgb(255 122 168 / .18); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 17px/1.4 system-ui, sans-serif; background: #f6f6f6; color: #222; }
-  button { font: inherit; color: inherit; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid #ddd; border-radius: 8px; background: #fff; touch-action: manipulation; }
-  #pick, #toggle, #mode button[aria-pressed=true] { background: #222; border-color: #222; color: #fff; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 17px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  button { font: inherit; color: inherit; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; touch-action: manipulation; }
+  #pick, #toggle, #mode button[aria-pressed=true] { background: var(--main); border-color: var(--main); color: #fff; }
   header { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line); }
   header button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
+  [popovertarget=help] { color: var(--sub); }
   header svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
   header button:last-child { margin-right: -12px; }  /* 아이콘 끝을 아래 내용의 오른쪽 선에 맞춤 */
   h1 { font-size: 1.15rem; margin: 0 auto 0 0; }
@@ -25,9 +26,9 @@
   ol { list-style: none; margin: 0; padding: 8px; counter-reset: n; }
   li { counter-increment: n; }
   li button { position: relative; width: 100%; padding: 10px 12px 10px 48px; text-align: left; border: 0; background: none; overflow-wrap: anywhere; }
-  li button::before { content: counter(n); position: absolute; left: 4px; top: 10px; width: 32px; height: 24px; line-height: 24px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; color: #666; }
+  li button::before { content: counter(n); position: absolute; left: 4px; top: 10px; width: 32px; height: 24px; line-height: 24px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--sub); }
   li button[aria-current=true] { font-weight: 700; background: #fff; }
-  li button[aria-current=true]::before { content: ""; background: #222; -webkit-mask: var(--icon) center / 24px no-repeat; mask: var(--icon) center / 24px no-repeat; }
+  li button[aria-current=true]::before { content: ""; background: var(--main); -webkit-mask: var(--icon) center / 24px no-repeat; mask: var(--icon) center / 24px no-repeat; }
   #list { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M560-200v-560h160v560H560Zm-320 0v-560h160v560H240Z'/%3E%3C/svg%3E"); }
   #list.playing { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M320-200v-560l440 280-440 280Z'/%3E%3C/svg%3E"); }
   li button.bad { opacity: .6; }
@@ -36,14 +37,14 @@
   #empty button { width: 100%; min-height: 64px; font-size: 1.2rem; font-weight: 600; }
   footer { background: #fff; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   #title { font-size: 19px; text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #bar { width: 100%; height: 44px; margin: 0; display: block; accent-color: #222; }
+  #bar { width: 100%; height: 44px; margin: 0; display: block; accent-color: var(--main); }
   .row { display: flex; gap: 8px; }
   .row > button { flex: 1; }
   #controls { justify-content: space-between; align-items: center; gap: 0; max-width: 360px; margin: 12px auto 0; }
   #controls button { flex: none; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; }
   #controls #toggle { width: 64px; height: 64px; }
   #controls #shuffle, #controls #repeat { width: 44px; height: 44px; }
-  #controls #repeat.one { background: #222; color: #fff; }
+  #controls #repeat.one { background: var(--main); color: #fff; }
   #controls button:disabled { opacity: .3; }
   .row svg { display: block; width: 36px; height: 36px; margin: auto; fill: currentColor; }
   #shuffle svg, #repeat svg { width: 24px; height: 24px; }
@@ -51,9 +52,11 @@
   #mode { margin-top: 12px; }
   #mode button[aria-pressed=true] { font-weight: 600; }
   #hint { font-size: .85rem; margin: 6px 0 0; }
-  #help { border: 1px solid #ddd; border-radius: 8px; width: min(520px, 90vw); padding: 16px; line-height: 1.6; color: #222; }
-  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: #666; word-break: keep-all; overflow-wrap: anywhere; }
-  #help::backdrop { background: rgb(0 0 0 / .1); }
+  #help { border: 1px solid var(--line); border-radius: 16px; width: min(520px, 90vw); padding: 16px; line-height: 1.6; color: var(--text); box-shadow: var(--shadow); }
+  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); word-break: keep-all; overflow-wrap: anywhere; }
+  #help::backdrop { background: rgb(58 42 51 / .2); }
+  h1::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; background: url("favicon.png") center / contain no-repeat; }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -275,7 +278,7 @@ $('toggle').onclick = () => audio.paused ? play() : audio.pause();
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 $('shuffle').onclick = () => {
-  $('shuffle').animate([{ background: '#222', color: '#fff' }, { background: '#222', color: '#fff', offset: .4 }, {}], 700);  // 눌렸다는 표시
+  $('shuffle').animate([{ background: '#b3173f', color: '#fff' }, { background: '#b3173f', color: '#fff', offset: .4 }, {}], 700);  // 눌렸다는 표시
   const [now] = tracks.splice(index, 1);
   for (let i = tracks.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
