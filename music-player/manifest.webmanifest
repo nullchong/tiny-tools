@@ -1,0 +1,11 @@
+{
+  "name": "내 음악",
+  "short_name": "내 음악",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#fff5f8",
+  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }]
+}

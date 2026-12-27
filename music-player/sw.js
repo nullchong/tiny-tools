@@ -1,6 +1,6 @@
 // 저장해 둔 앱 파일로 바로 열고, 인터넷이 되면 뒤에서 새 파일을 받아 다음 실행 때 쓴다.
 const CACHE = 'music-player';
-const FILES = ['./', 'icon.png', 'favicon.png'];
+const FILES = ['./', 'manifest.webmanifest', 'icon.png', 'favicon.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())

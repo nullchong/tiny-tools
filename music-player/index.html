@@ -9,6 +9,7 @@
 <title>내 음악</title>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   :root { color-scheme: light; --bg: #fff5f8; --text: #3a2a33; --sub: #7a5c69; --main: #b3173f; --deep: #8f1232; --accent: #ff7aa8; --soft: #ffe3ec; --line: #f6cfdc; --shadow: 0 4px 14px rgb(255 122 168 / .18); }
   * { box-sizing: border-box; }
@@ -96,13 +97,16 @@
 <div id="help" popover>
   <b>사용법</b>
   <ul>
-    <li>아이폰에 설치: Safari로 이 페이지를 열고 공유, 홈 화면에 추가. 설치한 앱을 인터넷이 되는 곳에서 한 번 열어 두면 이후 오프라인에서도 열림</li>
+    <li>아이폰에 설치: Safari로 이 페이지를 열고 공유, 홈 화면에 추가</li>
+    <li>안드로이드에 설치: Chrome으로 이 페이지를 열고 메뉴(⋮), 홈 화면에 추가, 설치</li>
+    <li>오프라인 실행: 설치한 앱을 인터넷이 되는 곳에서 한 번 열어 두면 이후 오프라인에서도 열림</li>
     <li>곡 추가: 파일 앱의 m4a, mp3 등을 여러 개 선택. 곡은 저장하지 않아 앱이 다시 열리면 다시 골라야 함</li>
     <li>이어 듣기: 지난번에 듣던 파일을 다시 고르면 그 위치부터 시작</li>
     <li>섞기: 누를 때마다 목록 순서를 섞음. 듣던 곡은 맨 위로 옮기고 계속 재생</li>
     <li>반복: 누를 때마다 전체 반복과 한 곡 반복(아이콘에 1 표시)을 전환</li>
-    <li>일반 모드: 화면을 잠가도 재생</li>
-    <li>CRD 모드: Chrome 원격 데스크톱(CRD)과 함께 재생. 화면을 잠그거나 CRD를 끄면 멈춤</li>
+    <li>일반 모드(아이폰): 화면을 잠가도 재생</li>
+    <li>CRD 모드(아이폰): Chrome 원격 데스크톱(CRD)과 함께 재생. 화면을 잠그거나 CRD를 끄면 멈춤</li>
+    <li>안드로이드: 모드 버튼 없이 화면을 잠가도 재생. CRD와 동시 재생은 기기에 따라 다를 수 있음</li>
   </ul>
 </div>
 <input id="files" type="file" accept="audio/*,.m4a,.mp3" multiple hidden>
