@@ -48,7 +48,7 @@ CLAUDE.md               작업 규칙
 todo.md                 다음에 만들 툴 후보
 .gitignore              비밀값과 OS 파일 제외
 audio-player/index.html 오디오 재생기 (m4a 재생, 단축키, 배속)
-png-compressor/index.html PNG 용량 줄이기 (256색 정리, 여러 장 처리)
+png-compressor/index.html 이미지 용량 줄이기 (PNG, JPG, WebP, 여러 장 처리)
 link-archive/index.html 링크 아카이브 (카테고리, 여러 줄 추가, JSON 백업)
 music-player/index.html 음악 재생기 (아이폰용, 연속 재생, CRD 모드)
 music-player/sw.js      음악 재생기 오프라인 실행
