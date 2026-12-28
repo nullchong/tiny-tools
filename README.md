@@ -9,7 +9,7 @@
 
 ## 툴 추가 규칙
 
-1. `툴이름/index.html` 단일 파일로 작성 (CSS/JS 인라인, 외부 의존성 없음). 오프라인 설치가 필요한 툴만 `sw.js`, `manifest.webmanifest`, `icon.png`, `favicon.png` 추가 허용
+1. `툴이름/index.html` 단일 파일로 작성 (CSS/JS 인라인, 외부 의존성 없음). 오프라인 설치가 필요한 툴만 `sw.js`, `manifest.webmanifest`, `icon.png`, `icon-192.png`, `favicon.png` 추가 허용
 2. 루트 `index.html` 목록에 링크 추가 (`툴이름/index.html`까지 적어야 로컬에서도 열림)
 3. `PRD.md`에 섹션 추가
 

@@ -2,32 +2,38 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="무음 카메라">
+<meta name="theme-color" content="#fff5f8">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>무음 카메라</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){path{fill:%23fff}}%3C/style%3E%3Cpath d='M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l50-54q11-12 26.5-19t32.5-7h170q17 0 32.5 7t26.5 19l50 54h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Z'/%3E%3C/svg%3E">
 <style>
   :root { color-scheme: light; --bg: #fff5f8; --text: #3a2a33; --sub: #7a5c69; --main: #b3173f; --deep: #8f1232; --accent: #ff7aa8; --soft: #ffe3ec; --line: #f6cfdc; --shadow: 0 4px 14px rgb(255 122 168 / .18); }
-  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: var(--bg); color: var(--text); }
+  body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; box-sizing: border-box; max-width: 520px; height: 100vh; height: 100dvh; margin: 0 auto; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); }
   button { border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14px; padding: 8px 12px; cursor: pointer; touch-action: manipulation; }
   button:hover { background: var(--soft); }
   button:disabled { opacity: .4; pointer-events: none; }
   .primary { background: var(--main); border-color: var(--main); color: #fff; }
   .primary:hover { background: var(--deep); }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
   [popovertarget=help] { color: var(--sub); width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; margin-right: -8px; }
   [popovertarget=help] svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
   h1 { flex: 1 0 auto; margin: 0; }
   #help { border: 1px solid var(--line); border-radius: 16px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; box-shadow: var(--shadow); color: var(--text); }
   #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); word-break: keep-all; overflow-wrap: anywhere; }
   #help::backdrop { background: rgb(58 42 51 / .2); }
-  #view { display: block; width: 100%; height: 60vh; height: 60svh; border-radius: 16px; background: #000; object-fit: contain; box-shadow: var(--shadow); }
+  #view { display: block; flex: 1; width: 100%; min-height: 200px; border-radius: 16px; background: #000; object-fit: contain; box-shadow: var(--shadow); }
   #view.mirror { transform: scaleX(-1); }
-  #msg { margin: 8px 0; min-height: 1.4em; text-align: center; font-size: 14px; color: var(--sub); word-break: keep-all; }
+  #info { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 8px 0; }
+  #msg { flex: 1; margin: 0; text-align: center; font-size: 14px; color: var(--sub); word-break: keep-all; }
   #bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; }
   #shot { width: 68px; height: 68px; padding: 0; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px var(--main); }
-  #list { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-  #list li { position: relative; }
-  #list canvas { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+  #list { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex: none; gap: 8px; height: 88px; overflow: auto hidden; }
+  #list li { position: relative; flex: none; }
+  #list canvas { display: block; width: 80px; height: 80px; object-fit: cover; border-radius: 12px; }
   #list .saved canvas { opacity: .5; }
   #list button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border-radius: 50%; }
   h1::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cpath d='M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l50-54q11-12 26.5-19t32.5-7h170q17 0 32.5 7t26.5 19l50 54h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Z'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -40,7 +46,10 @@
   <button type="button" popovertarget="help" aria-label="도움말"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M513.5-254.5Q528-269 528-290t-14.5-35.5Q499-340 478-340t-35.5 14.5Q428-311 428-290t14.5 35.5Q457-240 478-240t35.5-14.5ZM442-394h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg></button>
 </header>
 <video id="view" autoplay playsinline muted aria-label="카메라 미리보기"></video>
-<p id="msg" role="status"></p>
+<div id="info">
+  <p id="msg" role="status"></p>
+  <button type="button" id="clear" hidden></button>
+</div>
 <div id="bar">
   <button type="button" id="flip">전면/후면</button>
   <button type="button" id="shot" class="primary" aria-label="촬영" disabled></button>
@@ -54,6 +63,9 @@
     <li>처음 열 때 카메라 사용을 허용해야 함. 마이크는 사용하지 않음</li>
     <li>가운데 둥근 버튼 또는 Space: 촬영. 소리 대신 화면이 깜빡임</li>
     <li>저장: 아직 저장하지 않은 사진을 한 번에 저장. 저장한 사진은 흐리게 표시되고, 모두 저장한 뒤 누르면 전체를 다시 저장</li>
+    <li>저장한 사진 지우기: 흐리게 표시된 사진만 목록에서 지움. 아이폰은 사진 앱에 들어갔는지 먼저 확인</li>
+    <li>가로로 찍으면 화면 세로 고정을 켜 두어도 가로 사진으로 저장됨. 아이폰은 첫 촬영 때 뜨는 동작 및 방향 접근을 허용해야 함</li>
+    <li>홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 실행됨. 아이폰은 Safari 공유 메뉴, 안드로이드는 Chrome 메뉴에서 추가</li>
     <li>아이폰: 공유 창에서 '이미지 저장'을 누르면 사진 앱에 들어감</li>
     <li>안드로이드, PC: 다운로드 폴더에 저장됨. 여러 파일 다운로드를 묻는 창이 뜨면 허용</li>
     <li>저장하기 전에 페이지를 닫거나 새로고침하면 사진이 사라짐</li>
@@ -71,6 +83,7 @@ const view = $('view');
 const isIOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const shots = []; // { file, saved, li }
 let facing = 'environment', stream, startId = 0, count = 0;
+let tilt = 0, sensor; // tilt: 기기를 반시계 방향으로 돌린 각도 (0, 90, 180, 270)
 
 const ERRORS = {
   NotAllowedError: '카메라 사용이 차단됨. 브라우저의 사이트 설정에서 허용한 뒤 새로고침',
@@ -112,24 +125,68 @@ view.onloadeddata = () => {
   $('msg').textContent = '';
 };
 
-function draw(source, w, h) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  canvas.getContext('2d').drawImage(source, 0, 0, w, h);
+// 중력 방향으로 기기의 기울기를 구함. 화면 세로 고정이 켜져 있어도 동작
+function onMotion(e) {
+  const g = e.accelerationIncludingGravity;
+  if (g?.x == null) return;
+  const sign = isIOS ? -1 : 1; // iOS는 부호가 반대
+  const x = g.x * sign, y = g.y * sign;
+  if (Math.max(Math.abs(x), Math.abs(y)) < 5) return; // 바닥을 향해 눕히면 방향을 알 수 없으므로 직전 값 유지
+  tilt = Math.abs(x) > Math.abs(y) ? (x > 0 ? 90 : 270) : (y > 0 ? 0 : 180);
+}
+
+// iOS는 버튼을 누른 순간에만 센서 권한을 요청할 수 있음
+function askSensor() {
+  sensor ??= (async () => {
+    try {
+      if (await DeviceMotionEvent.requestPermission() !== 'granted') return $('msg').textContent = '센서가 차단되어 가로 사진이 세로로 저장될 수 있음';
+      addEventListener('devicemotion', onMotion);
+      await new Promise(r => { addEventListener('devicemotion', r, { once: true }); setTimeout(r, 500); });
+    } catch { sensor = null; } // 다음 촬영 때 다시 요청
+  })();
+  return sensor;
+}
+const needsAsk = typeof window.DeviceMotionEvent?.requestPermission === 'function';
+if (!needsAsk) addEventListener('devicemotion', onMotion);
+
+// 사진을 바로 세우려면 시계 방향으로 몇 도 돌려야 하는지. 화면이 이미 돌아간 만큼은 뺌
+function rotation(front) {
+  const turned = tilt - (screen.orientation?.angle ?? window.orientation ?? 0);
+  return ((front ? turned : -turned) + 720) % 360; // 전면 카메라는 좌우가 반대
+}
+
+function draw(source, w, h, angle = 0) {
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  [canvas.width, canvas.height] = angle % 180 ? [h, w] : [w, h];
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(angle * Math.PI / 180);
+  ctx.drawImage(source, -w / 2, -h / 2, w, h);
   return canvas;
 }
 
+const release = canvas => { canvas.width = canvas.height = 0; }; // iOS는 캔버스 메모리를 늦게 돌려줌
+
 async function shoot() {
-  const w = view.videoWidth, h = view.videoHeight;
-  if ($('shot').disabled || !w) return;
-  const canvas = draw(view, w, h), scale = Math.min(1, 320 / Math.min(w, h));
-  const thumb = draw(canvas, Math.round(w * scale), Math.round(h * scale)); // 원본 크기로 나열하면 메모리가 부족해짐
+  if ($('shot').disabled || !view.videoWidth) return;
+  let canvas = draw(view, view.videoWidth, view.videoHeight);
+  const front = stream.getVideoTracks()[0].getSettings().facingMode === 'user';
+  let angle = rotation(front);
   view.animate?.([{ opacity: .2 }, { opacity: 1 }], 200);
   const d = new Date(), n = ++count;
   const stamp = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+  if (needsAsk && !sensor) {
+    await askSensor(); // 장면은 이미 잡아 두었으므로 권한 창이 떠도 놓치지 않음
+    angle = rotation(front);
+  }
+  if (angle) {
+    const frame = canvas;
+    canvas = draw(frame, frame.width, frame.height, angle);
+    release(frame);
+  }
+  const { width: w, height: h } = canvas, scale = Math.min(1, 320 / Math.min(w, h));
+  const thumb = draw(canvas, Math.round(w * scale), Math.round(h * scale)); // 원본 크기로 나열하면 메모리가 부족해짐
   const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', QUALITY));
-  canvas.width = canvas.height = 0; // iOS는 캔버스 메모리를 늦게 돌려줌
+  release(canvas);
   if (!blob) return $('msg').textContent = '촬영 실패. 메모리가 부족하면 사진을 저장하고 새로고침';
   const shot = { file: new File([blob], `photo-${stamp}-${n}.jpg`, { type: 'image/jpeg' }), saved: false, li: document.createElement('li') };
   const del = Object.assign(document.createElement('button'), { type: 'button', textContent: '✕', ariaLabel: `사진 ${n} 삭제` });
@@ -138,6 +195,7 @@ async function shoot() {
   thumb.ariaLabel = `사진 ${n}`;
   shot.li.append(thumb, del);
   $('list').prepend(shot.li);
+  $('list').scrollLeft = 0;
   shots.push(shot);
   update();
 }
@@ -145,7 +203,9 @@ async function shoot() {
 const unsaved = () => shots.filter(s => !s.saved);
 
 function update() {
-  const n = unsaved().length;
+  const n = unsaved().length, saved = shots.length - n;
+  $('clear').hidden = !saved;
+  $('clear').textContent = `저장한 사진 ${saved}장 지우기`;
   shots.forEach(s => s.li.classList.toggle('saved', s.saved));
   $('save').disabled = !shots.length;
   $('save').classList.toggle('primary', n > 0);
@@ -174,7 +234,15 @@ async function save() {
   update();
 }
 
+function clearSaved() {
+  if (!confirm('저장한 사진을 목록에서 지울까요? 사진 앱이나 다운로드 폴더에 들어갔는지 먼저 확인하세요.')) return;
+  shots.filter(s => s.saved).forEach(s => s.li.remove());
+  shots.splice(0, shots.length, ...unsaved());
+  update();
+}
+
 $('shot').onclick = shoot;
+$('clear').onclick = clearSaved;
 $('save').onclick = save;
 $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; start(); };
 // 키보드로 고른 버튼에서는 Space가 그 버튼을 누르게 둠
@@ -186,6 +254,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
 addEventListener('beforeunload', e => { if (unsaved().length) e.preventDefault(); });
 if (!document.hidden) start();
+navigator.serviceWorker?.register('sw.js').catch(() => {}); // file://에서는 등록할 수 없지만 촬영은 됨
 </script>
 </body>
 </html>
