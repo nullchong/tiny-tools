@@ -144,7 +144,6 @@ function load(i, time = 0) {
   url = URL.createObjectURL(track.file);
   last = 0;
   startAt = time;
-  audio.pause();
   audio.src = url;
   if (old) URL.revokeObjectURL(old);
   track.button.setAttribute('aria-current', 'true');
