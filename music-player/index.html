@@ -16,7 +16,7 @@
   [hidden] { display: none !important; }
   body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 17px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
   button { font: inherit; color: inherit; min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; touch-action: manipulation; }
-  #pick, #toggle, #mode button[aria-pressed=true] { background: var(--main); border-color: var(--main); color: #fff; }
+  #pick, #toggle { background: var(--main); border-color: var(--main); color: #fff; }
   header { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line); }
   header button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
   [popovertarget=help] { color: var(--sub); }
@@ -36,7 +36,7 @@
   li button.bad::after { content: " (재생할 수 없음)"; }
   #empty { padding: 32px 24px; text-align: center; }
   #empty button { width: 100%; min-height: 64px; font-size: 1.2rem; font-weight: 600; }
-  footer { background: #fff; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  footer { background: #fff; padding: 12px 16px calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
   #title { font-size: 19px; text-align: center; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #bar { width: 100%; height: 44px; margin: 0; display: block; accent-color: var(--main); }
   .row { display: flex; gap: 8px; }
@@ -50,9 +50,9 @@
   .row svg { display: block; width: 36px; height: 36px; margin: auto; fill: currentColor; }
   #shuffle svg, #repeat svg { width: 24px; height: 24px; }
   #times { display: flex; justify-content: space-between; font-size: .85rem; font-variant-numeric: tabular-nums; }
-  #mode { margin-top: 12px; }
-  #mode button[aria-pressed=true] { font-weight: 600; }
-  #hint { font-size: .85rem; margin: 6px 0 0; }
+  #mode { display: flex; align-items: center; gap: 6px; width: fit-content; min-height: 32px; margin-left: auto; font-size: 12px; color: var(--sub); }
+  #crd { appearance: none; width: 28px; height: 16px; margin: 0; border-radius: 8px; background: radial-gradient(circle at 8px, #fff 5.5px, transparent 6px) var(--sub); }
+  #crd:checked { background: radial-gradient(circle at 20px, #fff 5.5px, transparent 6px) var(--main); }
   #help { border: 1px solid var(--line); border-radius: 16px; width: min(520px, 90vw); padding: 16px; line-height: 1.6; color: var(--text); box-shadow: var(--shadow); }
   #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); word-break: keep-all; overflow-wrap: anywhere; }
   #help::backdrop { background: rgb(58 42 51 / .2); }
@@ -86,13 +86,7 @@
     <button id="next" aria-label="다음"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M660-240v-480h80v480h-80Zm-440 0v-480l360 240-360 240Z"/></svg></button>
     <button id="repeat" aria-label="전체 반복"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-80 120-240l160-160 56 58-62 62h406v-160h80v240H274l62 62-56 58Zm-80-440v-240h486l-62-62 56-58 160 160-160 160-56-58 62-62H280v160h-80Z"/></svg></button>
   </div>
-  <div id="mode">
-    <div class="row" role="group" aria-label="재생 모드">
-      <button data-type="playback">일반 모드</button>
-      <button data-type="ambient">CRD 모드</button>
-    </div>
-    <p id="hint"></p>
-  </div>
+  <label id="mode">CRD 모드 <input type="checkbox" role="switch" id="crd"></label>
 </footer>
 <div id="help" popover>
   <b>사용법</b>
@@ -104,9 +98,9 @@
     <li>이어 듣기: 지난번에 듣던 파일을 다시 고르면 그 위치부터 시작</li>
     <li>섞기: 누를 때마다 목록 순서를 섞음. 듣던 곡은 맨 위로 옮기고 계속 재생</li>
     <li>반복: 누를 때마다 전체 반복과 한 곡 반복(아이콘에 1 표시)을 전환</li>
-    <li>일반 모드(아이폰): 화면을 잠가도 재생</li>
-    <li>CRD 모드(아이폰): Chrome 원격 데스크톱(CRD)과 함께 재생. 화면을 잠그거나 CRD를 끄면 멈춤</li>
-    <li>안드로이드: 모드 버튼 없이 화면을 잠가도 재생. CRD와 동시 재생은 기기에 따라 다를 수 있음</li>
+    <li>CRD 모드 끔(아이폰, 기본): 화면을 잠가도 재생. Chrome 원격 데스크톱(CRD)을 켜면 멈춤</li>
+    <li>CRD 모드 켬(아이폰): 오른쪽 아래 작은 토글. CRD와 함께 재생. 화면을 잠그거나 CRD를 끄면 멈춤</li>
+    <li>안드로이드: CRD 모드 토글 없이 화면을 잠가도 재생. CRD와 동시 재생은 기기에 따라 다를 수 있음</li>
   </ul>
 </div>
 <input id="files" type="file" accept="audio/*,.m4a,.mp3" multiple hidden>
@@ -311,14 +305,11 @@ $('bar').oninput = e => seek(+e.target.value);
 function setMode(type) {
   navigator.audioSession.type = type;
   localStorage.setItem('music-player.mode', type);
-  for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.type === type);
-  $('hint').textContent = type === 'ambient'
-    ? 'CRD를 켜도 음악이 나옵니다. 화면을 잠그거나 CRD를 끄면 멈춥니다.'
-    : '화면을 잠가도 음악이 나옵니다. CRD를 켜면 멈춥니다.';
+  $('crd').checked = type === 'ambient';
   if (!audio.paused) { audio.pause(); play(); }  // 실기기 시험에서 ambient로 바꾼 뒤 다시 재생한 것과 같은 순서
 }
 if (navigator.audioSession) {
-  for (const b of document.querySelectorAll('#mode button')) b.onclick = () => setMode(b.dataset.type);
+  $('crd').onchange = e => setMode(e.target.checked ? 'ambient' : 'playback');
   setMode(localStorage.getItem('music-player.mode') === 'ambient' ? 'ambient' : 'playback');
 } else {
   $('mode').hidden = true;

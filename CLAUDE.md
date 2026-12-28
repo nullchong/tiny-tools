@@ -31,6 +31,11 @@ $msg = "✨ 제목`n`n- 항목1`n- 항목2"; git commit -m $msg
 - 가운뎃점(`·`) 나열 금지. 와/과, 및, 또는 사용
 - 예: `PRD·구조지도 업데이트` ❌ → `PRD와 구조지도 업데이트` ✅, `키·시크릿` ❌ → `키 또는 시크릿` ✅
 
+## 디자인
+
+- 화면을 만들거나 고치기 전에 `DESIGN.md`를 읽고 따를 것
+- 디자인 규칙이 바뀌면 `DESIGN.md`도 함께 수정
+
 ## 금지 사항
 
 - `git push` 금지
@@ -47,6 +52,7 @@ favicon.png             메인 화면 브라우저 탭 아이콘 (동그란 프�
 README.md               소개, 여는 법, 툴 추가 규칙
 PRD.md                  공통 원칙과 툴별 요구사항
 CLAUDE.md               작업 규칙
+DESIGN.md               공통 디자인 가이드 (색, 배치, 버튼, 아이콘, 문구)
 todo.md                 다음에 만들 툴 후보
 .gitignore              비밀값과 OS 파일 제외
 audio-player/index.html 오디오 재생기 (m4a 재생, 단축키, 배속)
@@ -60,6 +66,6 @@ silent-camera/icon-192.png 무음 카메라 안드로이드용 작은 아이콘
 music-player/index.html 음악 재생기 (연속 재생, 오프라인 실행, CRD 모드)
 music-player/sw.js      음악 재생기 오프라인 실행
 music-player/manifest.webmanifest 음악 재생기 안드로이드 설치 정보
-music-player/icon.png   음악 재생기 홈 화면 아이콘 (흰 배경)
+music-player/icon.png   음악 재생기 홈 화면 아이콘 (연분홍 배경)
 music-player/favicon.png 음악 재생기 브라우저 탭 아이콘 (투명 배경)
 ```

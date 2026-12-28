@@ -1,4 +1,5 @@
 // 저장해 둔 앱 파일로 바로 열고, 인터넷이 되면 뒤에서 새 파일을 받아 다음 실행 때 쓴다.
+// 아이콘이나 manifest를 바꾸면 번호를 올림. 이 파일이 바뀌어야 설치된 앱이 새 파일을 다시 받음: 2
 const CACHE = 'music-player';
 const FILES = ['./', 'manifest.webmanifest', 'icon.png', 'favicon.png'];
 
