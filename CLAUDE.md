@@ -52,6 +52,7 @@ todo.md                 다음에 만들 툴 후보
 audio-player/index.html 오디오 재생기 (m4a 재생, 단축키, 배속)
 png-compressor/index.html 이미지 줄이기 (PNG, JPG, WebP의 크기와 용량, 여러 장 처리)
 link-archive/index.html 링크 아카이브 (카테고리, 여러 줄 추가, JSON 백업)
+silent-camera/index.html 무음 카메라 (셔터음 없는 촬영, 여러 장 저장)
 music-player/index.html 음악 재생기 (연속 재생, 오프라인 실행, CRD 모드)
 music-player/sw.js      음악 재생기 오프라인 실행
 music-player/manifest.webmanifest 음악 재생기 안드로이드 설치 정보

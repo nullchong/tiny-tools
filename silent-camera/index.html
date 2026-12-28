@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무음 카메라</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){path{fill:%23fff}}%3C/style%3E%3Cpath d='M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l50-54q11-12 26.5-19t32.5-7h170q17 0 32.5 7t26.5 19l50 54h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Z'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; --bg: #fff5f8; --text: #3a2a33; --sub: #7a5c69; --main: #b3173f; --deep: #8f1232; --accent: #ff7aa8; --soft: #ffe3ec; --line: #f6cfdc; --shadow: 0 4px 14px rgb(255 122 168 / .18); }
+  body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: var(--bg); color: var(--text); }
+  button { border: 1px solid var(--line); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14px; padding: 8px 12px; cursor: pointer; touch-action: manipulation; }
+  button:hover { background: var(--soft); }
+  button:disabled { opacity: .4; pointer-events: none; }
+  .primary { background: var(--main); border-color: var(--main); color: #fff; }
+  .primary:hover { background: var(--deep); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  [popovertarget=help] { color: var(--sub); width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; margin-right: -8px; }
+  [popovertarget=help] svg { display: block; width: 24px; height: 24px; margin: auto; fill: currentColor; }
+  h1 { flex: 1 0 auto; margin: 0; }
+  #help { border: 1px solid var(--line); border-radius: 16px; box-sizing: border-box; width: min(520px, 90vw); padding: 16px; line-height: 1.6; box-shadow: var(--shadow); color: var(--text); }
+  #help ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); word-break: keep-all; overflow-wrap: anywhere; }
+  #help::backdrop { background: rgb(58 42 51 / .2); }
+  #view { display: block; width: 100%; height: 60vh; height: 60svh; border-radius: 16px; background: #000; object-fit: contain; box-shadow: var(--shadow); }
+  #view.mirror { transform: scaleX(-1); }
+  #msg { margin: 8px 0; min-height: 1.4em; text-align: center; font-size: 14px; color: var(--sub); word-break: keep-all; }
+  #bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; }
+  #shot { width: 68px; height: 68px; padding: 0; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px var(--main); }
+  #list { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  #list li { position: relative; }
+  #list canvas { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+  #list .saved canvas { opacity: .5; }
+  #list button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border-radius: 50%; }
+  h1::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .3em; vertical-align: -.12em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%233a2a33'%3E%3Cpath d='M480-260q75 0 127.5-52.5T660-440q0-75-52.5-127.5T480-620q-75 0-127.5 52.5T300-440q0 75 52.5 127.5T480-260Zm0-80q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29ZM160-120q-33 0-56.5-23.5T80-200v-480q0-33 23.5-56.5T160-760h126l50-54q11-12 26.5-19t32.5-7h170q17 0 32.5 7t26.5 19l50 54h126q33 0 56.5 23.5T880-680v480q0 33-23.5 56.5T800-120H160Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>무음 카메라</h1>
+  <button type="button" popovertarget="help" aria-label="도움말"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M513.5-254.5Q528-269 528-290t-14.5-35.5Q499-340 478-340t-35.5 14.5Q428-311 428-290t14.5 35.5Q457-240 478-240t35.5-14.5ZM442-394h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg></button>
+</header>
+<video id="view" autoplay playsinline muted aria-label="카메라 미리보기"></video>
+<p id="msg" role="status"></p>
+<div id="bar">
+  <button type="button" id="flip">전면/후면</button>
+  <button type="button" id="shot" class="primary" aria-label="촬영" disabled></button>
+  <button type="button" id="save" disabled>저장</button>
+</div>
+<ul id="list" aria-label="찍은 사진"></ul>
+
+<div id="help" popover>
+  <b>사용법</b>
+  <ul>
+    <li>처음 열 때 카메라 사용을 허용해야 함. 마이크는 사용하지 않음</li>
+    <li>가운데 둥근 버튼 또는 Space: 촬영. 소리 대신 화면이 깜빡임</li>
+    <li>저장: 아직 저장하지 않은 사진을 한 번에 저장. 저장한 사진은 흐리게 표시되고, 모두 저장한 뒤 누르면 전체를 다시 저장</li>
+    <li>아이폰: 공유 창에서 '이미지 저장'을 누르면 사진 앱에 들어감</li>
+    <li>안드로이드, PC: 다운로드 폴더에 저장됨. 여러 파일 다운로드를 묻는 창이 뜨면 허용</li>
+    <li>저장하기 전에 페이지를 닫거나 새로고침하면 사진이 사라짐</li>
+    <li>카메라 영상의 한 장면을 저장하는 방식이라 기본 카메라 앱보다 화질이 낮을 수 있음</li>
+    <li>전면 카메라의 미리보기는 거울처럼 보이고, 사진은 좌우가 뒤집히지 않게 저장됨</li>
+    <li>사진은 이 브라우저 밖으로 전송되지 않음</li>
+  </ul>
+</div>
+
+<script>
+const QUALITY = 0.92; // JPG 저장 품질
+const $ = id => document.getElementById(id);
+const view = $('view');
+// 아이패드는 Mac으로 표시되므로 터치 여부로 구분
+const isIOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const shots = []; // { file, saved, li }
+let facing = 'environment', stream, startId = 0, count = 0;
+
+const ERRORS = {
+  NotAllowedError: '카메라 사용이 차단됨. 브라우저의 사이트 설정에서 허용한 뒤 새로고침',
+  NotFoundError: '카메라를 찾을 수 없음',
+  NotReadableError: '카메라를 켤 수 없음. 카메라가 연결되어 있는지, 다른 앱이 쓰고 있는지 확인한 뒤 새로고침',
+};
+
+function stop() {
+  startId++; // 켜는 중이던 요청은 버림
+  stream?.getTracks().forEach(t => t.stop());
+  stream = view.srcObject = null;
+  $('shot').disabled = true;
+}
+
+async function start() {
+  stop(); // 휴대폰은 카메라 두 개를 동시에 열 수 없음
+  const id = startId;
+  if (!navigator.mediaDevices) return $('msg').textContent = '카메라는 HTTPS 주소에서만 쓸 수 있음';
+  $('msg').textContent = '카메라 켜는 중…';
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: facing, width: { ideal: 3840 }, height: { ideal: 2160 } },
+    });
+    if (id !== startId) return s.getTracks().forEach(t => t.stop());
+    stream = s;
+    const track = s.getVideoTracks()[0];
+    track.onended = () => { stop(); $('msg').textContent = '카메라 연결이 끊김. 새로고침하면 다시 켜짐'; };
+    view.classList.toggle('mirror', track.getSettings().facingMode !== 'environment');
+    view.srcObject = s;
+  } catch (e) {
+    if (id === startId) $('msg').textContent = ERRORS[e.name] || `카메라를 켤 수 없음 (${e.name})`;
+  }
+}
+
+view.onloadeddata = () => {
+  if (!stream) return;
+  $('shot').disabled = false;
+  $('msg').textContent = '';
+};
+
+function draw(source, w, h) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').drawImage(source, 0, 0, w, h);
+  return canvas;
+}
+
+async function shoot() {
+  const w = view.videoWidth, h = view.videoHeight;
+  if ($('shot').disabled || !w) return;
+  const canvas = draw(view, w, h), scale = Math.min(1, 320 / Math.min(w, h));
+  const thumb = draw(canvas, Math.round(w * scale), Math.round(h * scale)); // 원본 크기로 나열하면 메모리가 부족해짐
+  view.animate?.([{ opacity: .2 }, { opacity: 1 }], 200);
+  const d = new Date(), n = ++count;
+  const stamp = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', QUALITY));
+  canvas.width = canvas.height = 0; // iOS는 캔버스 메모리를 늦게 돌려줌
+  if (!blob) return $('msg').textContent = '촬영 실패. 메모리가 부족하면 사진을 저장하고 새로고침';
+  const shot = { file: new File([blob], `photo-${stamp}-${n}.jpg`, { type: 'image/jpeg' }), saved: false, li: document.createElement('li') };
+  const del = Object.assign(document.createElement('button'), { type: 'button', textContent: '✕', ariaLabel: `사진 ${n} 삭제` });
+  del.onclick = () => { shots.splice(shots.indexOf(shot), 1); shot.li.remove(); update(); };
+  thumb.role = 'img';
+  thumb.ariaLabel = `사진 ${n}`;
+  shot.li.append(thumb, del);
+  $('list').prepend(shot.li);
+  shots.push(shot);
+  update();
+}
+
+const unsaved = () => shots.filter(s => !s.saved);
+
+function update() {
+  const n = unsaved().length;
+  shots.forEach(s => s.li.classList.toggle('saved', s.saved));
+  $('save').disabled = !shots.length;
+  $('save').classList.toggle('primary', n > 0);
+  $('save').textContent = n ? `저장 (${n})` : shots.length ? '다시 저장' : '저장';
+}
+
+async function save() {
+  const targets = unsaved().length ? unsaved() : [...shots], files = targets.map(s => s.file);
+  $('save').disabled = true;
+  try {
+    if (isIOS && navigator.canShare?.({ files })) {
+      await navigator.share({ files });
+    } else {
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        await new Promise(r => setTimeout(r, 300)); // 연달아 누르면 일부 다운로드가 누락됨
+      }
+    }
+    targets.forEach(s => s.saved = true);
+    $('msg').textContent = '';
+  } catch (e) {
+    if (e.name !== 'AbortError') $('msg').textContent = `저장 실패 (${e.name})`; // AbortError: 공유 창을 그냥 닫음
+  }
+  update();
+}
+
+$('shot').onclick = shoot;
+$('save').onclick = save;
+$('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; start(); };
+// 키보드로 고른 버튼에서는 Space가 그 버튼을 누르게 둠
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || $('help').matches(':popover-open') || document.activeElement.matches('button:focus-visible')) return;
+  e.preventDefault();
+  if (!e.repeat) shoot();
+});
+document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+addEventListener('beforeunload', e => { if (unsaved().length) e.preventDefault(); });
+if (!document.hidden) start();
+</script>
+</body>
+</html>
